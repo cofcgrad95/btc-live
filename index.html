@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#03070b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BTC Live" />
+  <meta name="application-name" content="BTC Live" />
+  <title>BTC Live</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <style>
+    :root {
+      --bg0: #03070b;
+      --bg1: #07131c;
+      --bg2: #0b1a24;
+      --line: rgba(0, 220, 255, 0.12);
+      --cyan: #00f0ff;
+      --cyan-dim: rgba(0, 240, 255, 0.55);
+      --mint: #3effc5;
+      --red: #ff4d6d;
+      --amber: #ffb000;
+      --text: #e8fbff;
+      --muted: rgba(180, 220, 230, 0.7);
+      --faint: rgba(170, 220, 230, 0.45);
+      --card: rgba(7, 20, 29, 0.92);
+      --mono: ui-monospace, "SFMono-Regular", "Menlo", "Cascadia Code", "Consolas", monospace;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      min-height: 100dvh;
+      background:
+        radial-gradient(1200px 700px at 10% -10%, rgba(0, 80, 110, 0.28), transparent 50%),
+        radial-gradient(900px 600px at 110% 0%, rgba(80, 0, 60, 0.16), transparent 45%),
+        var(--bg0);
+      color: var(--text);
+      font-family: var(--mono);
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(var(--line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(ellipse at center, #000 40%, transparent 85%);
+      opacity: 0.35;
+      z-index: 0;
+    }
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding-top: max(14px, env(safe-area-inset-top, 0px));
+      padding-right: max(14px, env(safe-area-inset-right, 0px));
+      padding-bottom: max(28px, env(safe-area-inset-bottom, 0px));
+      padding-left: max(14px, env(safe-area-inset-left, 0px));
+    }
+    header.top {
+      display: flex;
+      flex-direction: column;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .eyebrow {
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-size: 11px;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(18px, 5.6vw, 22px);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .clock {
+      text-align: left;
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+    .clock .now {
+      display: block;
+      color: var(--text);
+      font-size: 16px;
+      margin-top: 4px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      color: var(--cyan);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .badge.warn {
+      border-color: rgba(255, 176, 0, 0.45);
+      color: var(--amber);
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid rgba(0, 220, 255, 0.18);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      position: relative;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4), 0 0 40px rgba(0, 200, 255, 0.04);
+    }
+    .panel::before, .panel::after {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border: 1.5px solid rgba(0, 230, 255, 0.45);
+      pointer-events: none;
+    }
+    .panel::before { top: 7px; left: 7px; border-right: 0; border-bottom: 0; }
+    .panel::after { bottom: 7px; right: 7px; border-left: 0; border-top: 0; }
+    .avg-label {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cyan-dim);
+    }
+    .avg-num {
+      font-size: clamp(28px, 10vw, 52px);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+      margin: 8px 0 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .avg-delta { font-size: 15px; margin-bottom: 10px; }
+    .up { color: var(--mint); }
+    .down { color: var(--red); }
+    .flat { color: var(--muted); }
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px 16px;
+      margin-top: 8px;
+    }
+    .metric dt {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--faint);
+      margin: 0 0 4px;
+    }
+    .metric dd {
+      margin: 0;
+      font-size: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+    .metric dd small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+    canvas.gauge, canvas.chart {
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      background: #04080d;
+    }
+    .section-h {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin: 8px 0 10px;
+    }
+    .section-h h2 {
+      margin: 0;
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: var(--cyan);
+    }
+    .section-h p { margin: 0; font-size: 11px; color: var(--faint); }
+    .exchanges {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .ex-card {
+      background: var(--card);
+      border: 1px solid rgba(0, 220, 255, 0.16);
+      border-radius: 12px;
+      padding: 12px 14px;
+      min-height: 122px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.2s ease;
+    }
+    .ex-card.flash-up { animation: flashUp 0.5s ease-out; }
+    .ex-card.flash-down { animation: flashDown 0.5s ease-out; }
+    .ex-head, .ex-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .ex-name {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .ex-price {
+      font-size: 22px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      margin: 6px 0 2px;
+    }
+    .ex-sub { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .ex-quote { margin-top: auto; font-size: 10px; color: var(--faint); letter-spacing: 0.04em; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #3a4a52;
+      box-shadow: 0 0 0 0 rgba(0, 240, 255, 0.0);
+    }
+    .st-live .dot { background: var(--mint); box-shadow: 0 0 8px var(--mint); animation: pulse 1.8s ease-out infinite; }
+    .st-live { color: var(--mint); }
+    .st-connecting .dot { background: var(--amber); }
+    .st-connecting { color: var(--amber); }
+    .st-reconnect .dot { background: var(--amber); }
+    .st-reconnect { color: var(--amber); }
+    .st-unavailable .dot { background: var(--red); }
+    .st-unavailable { color: var(--red); }
+    .st-stale .dot { background: var(--amber); }
+    .st-stale { color: var(--amber); }
+    .ref-row {
+      display: flex;
+      flex-direction: column;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .ref-row > div { width: 100%; }
+    .ref-row button { width: 100%; }
+    label { display: block; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); margin-bottom: 6px; }
+    input[type="number"] {
+      background: #050b12;
+      border: 1px solid rgba(0, 220, 255, 0.28);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 16px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      width: 100%;
+      max-width: 100%;
+    }
+    button {
+      font-family: var(--mono);
+      background: rgba(0, 240, 255, 0.1);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      border-radius: 8px;
+      padding: 8px 14px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    button:hover { background: rgba(0, 240, 255, 0.2); }
+    button.quiet { border-color: rgba(170, 220, 230, 0.25); color: var(--muted); background: transparent; }
+    footer {
+      margin-top: 22px;
+      color: var(--faint);
+      font-size: 11px;
+      line-height: 1.55;
+    }
+    footer strong { color: var(--muted); font-weight: 600; }
+    @keyframes flashUp { from { background: rgba(62, 255, 197, 0.28); } to { background: var(--card); } }
+    @keyframes flashDown { from { background: rgba(255, 77, 109, 0.28); } to { background: var(--card); } }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(62, 255, 197, 0.55); }
+      70% { box-shadow: 0 0 0 7px rgba(62, 255, 197, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(62, 255, 197, 0); }
+    }
+    @media (min-width: 560px) {
+      .exchanges { grid-template-columns: repeat(2, 1fr); }
+      .metrics { grid-template-columns: 1fr 1fr; }
+      .ref-row { flex-direction: row; align-items: end; }
+      .ref-row > div { width: auto; }
+      .ref-row button { width: auto; }
+      input[type="number"] { width: 200px; }
+    }
+    @media (min-width: 980px) {
+      header.top {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 16px;
+      }
+      .clock { text-align: right; }
+      .hero { grid-template-columns: 1.4fr 1fr; gap: 16px; }
+      .exchanges { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ex-card.flash-up, .ex-card.flash-down, .st-live .dot { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div>
+        <div class="eyebrow">Signal // Major exchanges</div>
+        <h1>BTC/USD Grid</h1>
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+          <span class="badge" id="feedBadge">Connecting feeds</span>
+          <span class="badge warn">Display only — never trades</span>
+        </div>
+      </div>
+      <div class="clock">
+        Pacific Time
+        <span class="now" id="clock">—</span>
+      </div>
+    </header>
+
+    <div class="hero">
+      <div class="panel">
+        <div class="avg-label">Five-exchange USD average</div>
+        <div class="avg-num" id="avgPrice">—</div>
+        <div class="avg-delta flat" id="avgDelta">Waiting for live ticks</div>
+        <dl class="metrics">
+          <div class="metric">
+            <dt>Versus reference</dt>
+            <dd id="vsRef">—</dd>
+          </div>
+          <div class="metric">
+            <dt>Cross-exchange spread</dt>
+            <dd id="spread">—</dd>
+          </div>
+          <div class="metric">
+            <dt>USD venues live</dt>
+            <dd id="liveCount">0 / 5</dd>
+          </div>
+          <div class="metric">
+            <dt>Last average tick</dt>
+            <dd id="lastAvgTime">—</dd>
+          </div>
+        </dl>
+      </div>
+      <div class="panel" style="padding:10px;">
+        <div class="section-h" style="margin:6px 10px 8px;">
+          <h2>Alert bands</h2>
+          <p id="bandCaption">±5% from reference</p>
+        </div>
+        <canvas class="gauge" id="gauge" width="640" height="300" aria-label="Alert band gauge"></canvas>
+      </div>
+    </div>
+
+    <div class="section-h">
+      <h2>Live exchange quotes</h2>
+      <p>USD average uses Coinbase, Kraken, Bitstamp, Gemini, and Binance.US. OKX, Binance.com, and Bybit are USDT.</p>
+    </div>
+    <div class="exchanges" id="exchanges"></div>
+
+    <div class="panel" style="padding:12px 12px 8px;margin-bottom:16px;">
+      <div class="section-h" style="margin:4px 8px 8px;">
+        <h2>Session path — last 60 minutes</h2>
+        <p id="chartCaption">Average kept in memory only; it clears if you close this page.</p>
+      </div>
+      <canvas class="chart" id="chart" width="1200" height="320" aria-label="Live 60-minute price chart"></canvas>
+    </div>
+
+    <div class="panel">
+      <div class="section-h">
+        <h2>Reference price</h2>
+        <p id="refNote"></p>
+      </div>
+      <form class="ref-row" id="refForm">
+        <div>
+          <label for="refInput">Reference USD</label>
+          <input id="refInput" type="number" min="1" step="0.01" required />
+        </div>
+        <button type="submit">Save reference</button>
+        <button type="button" class="quiet" id="refReset">Reset to $60,118.66</button>
+      </form>
+    </div>
+
+    <footer>
+      <strong>Display only.</strong> This page never places orders, never asks you to sign in, and never connects to an exchange account.
+      It opens public WebSocket ticker streams from your browser: Coinbase Advanced Trade BTC-USD, Kraken v2 BTC/USD, Bitstamp live_trades_btcusd, Gemini marketdata BTCUSD, Binance.US BTCUSD, OKX BTC-USDT, Binance.com BTCUSDT, and Bybit BTCUSDT.
+      If a venue is geo-blocked from your network it shows Unavailable and retries in the background.
+      Times are Pacific Time (PT). Default reference is $60,118.66, the five-exchange average at 10:39 AM PT on Nov 21, 2026; alert bands are −5% ($57,112.73) and +5% ($63,124.59) unless you change the reference (saved in this browser).
+      On iPhone, open this page in Safari, tap Share, then Add to Home Screen.
+    </footer>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    var DEFAULT_REF = 60118.66;
+    var DEFAULT_REF_NOTE = "Default set Nov 21, 2026, 10:39 AM PT";
+    var LS_KEY = "btcLiveDashboard.v1";
+    var USD_IDS = ["coinbase", "kraken", "bitstamp", "gemini", "binanceus"];
+    var STALE_MS = 45000;
+    var CHART_MS = 60 * 60 * 1000;
+    var TZ = "America/Los_Angeles";
+
+    var EXCHANGES = [
+      {
+        id: "coinbase",
+        name: "Coinbase",
+        quote: "BTC-USD  ·  Advanced Trade ticker",
+        usd: true,
+        urls: ["wss://advanced-trade-ws.coinbase.com"],
+        subscribe: function (ws) {
+          ws.send(JSON.stringify({ type: "subscribe", channel: "ticker", product_ids: ["BTC-USD"] }));
+          ws.send(JSON.stringify({ type: "subscribe", channel: "heartbeats", product_ids: ["BTC-USD"] }));
+        },
+        parse: function (raw) {
+          var m = parseJson(raw);
+          if (!m || m.channel !== "ticker" || !m.events) return null;
+          var i, j, ev, t, price;
+          for (i = 0; i < m.events.length; i++) {
+            ev = m.events[i];
+            if (!ev.tickers) continue;
+            for (j = 0; j < ev.tickers.length; j++) {
+              t = ev.tickers[j];
+              if (t && t.price) price = Number(t.price);
+            }
+          }
+          return Number.isFinite(price) ? { price: price } : null;
+        }
+      },
+      {
+        id: "kraken",
+        name: "Kraken",
+        quote: "BTC/USD  ·  WebSocket v2 ticker",
+        usd: true,
+        urls: ["wss://ws.kraken.com/v2"],
+        subscribe: function (ws) {
+          ws.send(JSON.stringify({ method: "subscribe", params: { channel: "ticker", symbol: ["BTC/USD"] } }));
+        },
+        ping: function (ws) { ws.send(JSON.stringify({ method: "ping" })); },
+        pingMs: 25000,
+        parse: function (raw) {
+          var m = parseJson(raw);
+          if (!m || m.channel !== "ticker" || !m.data || !m.data[0]) return null;
+          var last = Number(m.data[0].last);
+          return Number.isFinite(last) ? { price: last } : null;
+        }
+      },
+      {
+        id: "bitstamp",
+        name: "Bitstamp",
+        quote: "BTC/USD  ·  live_trades_btcusd",
+        usd: true,
+        urls: ["wss://ws.bitstamp.net"],
+        subscribe: function (ws) {
+          ws.send(JSON.stringify({ event: "bts:subscribe", data: { channel: "live_trades_btcusd" } }));
+        },
+        ping: function (ws) { ws.send(JSON.stringify({ event: "bts:heartbeat" })); },
+        pingMs: 15000,
+        parse: function (raw, ctx) {
+          var m = parseJson(raw);
+          if (!m) return null;
+          if (m.event === "bts:request_reconnect" && ctx && ctx.reconnectNow) ctx.reconnectNow();
+          if (m.event === "trade" && m.data) {
+            var p = Number(m.data.price != null ? m.data.price : m.data.price_str);
+            return Number.isFinite(p) ? { price: p } : null;
+          }
+          return null;
+        }
+      },
+      {
+        id: "gemini",
+        name: "Gemini",
+        quote: "BTCUSD  ·  marketdata trades",
+        usd: true,
+        urls: ["wss://api.gemini.com/v1/marketdata/BTCUSD?top_of_book=true&trades=true&heartbeat=true"],
+        fallback: {
+          urls: ["wss://ws.gemini.com"],
+          subscribe: function (ws) {
+            ws.send(JSON.stringify({ method: "SUBSCRIBE", params: ["btcusd@trade"], id: 1 }));
+          },
+          parse: function (raw) {
+            var m = parseJson(raw);
+            if (!m || m.p == null) return null;
+            var p = Number(m.p);
+            return Number.isFinite(p) ? { price: p } : null;
+          }
+        },
+        parse: function (raw, ctx) {
+          var m = parseJson(raw);
+          if (!m || m.type === "heartbeat") return null;
+          var events = m.events || [];
+          var trade = null;
+          var i, ev, px, rem;
+          if (!ctx.book) ctx.book = { bid: NaN, ask: NaN };
+          for (i = 0; i < events.length; i++) {
+            ev = events[i];
+            if (ev.type === "trade" && ev.price != null) trade = Number(ev.price);
+            if (ev.type === "change" && ev.price != null) {
+              px = Number(ev.price);
+              rem = ev.remaining != null ? Number(ev.remaining) : 1;
+              if (ev.side === "bid") ctx.book.bid = rem > 0 ? px : NaN;
+              if (ev.side === "ask") ctx.book.ask = rem > 0 ? px : NaN;
+            }
+          }
+          if (Number.isFinite(trade)) return { price: trade };
+          if (Number.isFinite(ctx.book.bid) && Number.isFinite(ctx.book.ask)) {
+            return { price: (ctx.book.bid + ctx.book.ask) / 2 };
+          }
+          return null;
+        }
+      },
+      {
+        id: "binanceus",
+        name: "Binance.US",
+        quote: "BTCUSD  ·  trade stream",
+        usd: true,
+        urls: [
+          "wss://stream.binance.us/ws/btcusd@trade",
+          "wss://stream.binance.us:443/ws/btcusd@trade",
+          "wss://stream.binance.us:443/ws/btcusd@ticker",
+          "wss://stream.binance.us:9443/ws/btcusd@trade"
+        ],
+        parse: parseBinance
+      },
+      {
+        id: "okx",
+        name: "OKX",
+        quote: "BTC-USDT  ·  public tickers",
+        usd: false,
+        urls: ["wss://ws.okx.com/ws/v5/public", "wss://ws.okx.com:8443/ws/v5/public"],
+        subscribe: function (ws) {
+          ws.send(JSON.stringify({ id: "btc1", op: "subscribe", args: [{ channel: "tickers", instId: "BTC-USDT" }] }));
+        },
+        ping: function (ws) { ws.send("ping"); },
+        pingMs: 15000,
+        parse: function (raw) {
+          if (raw === "pong" || raw === "ping") return null;
+          var m = parseJson(raw);
+          if (!m || !m.data || !m.data[0] || m.data[0].last == null) return null;
+          var p = Number(m.data[0].last);
+          return Number.isFinite(p) ? { price: p } : null;
+        }
+      },
+      {
+        id: "binancecom",
+        name: "Binance.com",
+        quote: "BTC-USDT  ·  ticker stream",
+        usd: false,
+        urls: [
+          "wss://data-stream.binance.vision/ws/btcusdt@ticker",
+          "wss://stream.binance.com:443/ws/btcusdt@ticker",
+          "wss://stream.binance.com/ws/btcusdt@ticker",
+          "wss://stream.binance.com:9443/ws/btcusdt@ticker"
+        ],
+        parse: parseBinance
+      },
+      {
+        id: "bybit",
+        name: "Bybit",
+        quote: "BTCUSDT  ·  v5 public ticker",
+        usd: false,
+        urls: ["wss://stream.bybit.com/v5/public/spot"],
+        subscribe: function (ws) {
+          ws.send(JSON.stringify({ op: "subscribe", args: ["tickers.BTCUSDT"] }));
+        },
+        ping: function (ws) { ws.send(JSON.stringify({ op: "ping" })); },
+        pingMs: 20000,
+        parse: function (raw) {
+          var m = parseJson(raw);
+          if (!m || !m.data) return null;
+          var d = Array.isArray(m.data) ? m.data[0] : m.data;
+          if (!d || d.lastPrice == null) return null;
+          var p = Number(d.lastPrice);
+          return Number.isFinite(p) ? { price: p } : null;
+        }
+      }
+    ];
+
+    function parseBinance(raw) {
+      var m = parseJson(raw);
+      if (!m) return null;
+      var d = m.data || m;
+      var p = d.p != null && d.e === "trade" ? Number(d.p) : (d.c != null ? Number(d.c) : (d.p != null ? Number(d.p) : NaN));
+      return Number.isFinite(p) ? { price: p } : null;
+    }
+
+    function parseJson(raw) {
+      if (typeof raw !== "string") return null;
+      if (raw === "ping" || raw === "pong") return null;
+      try { return JSON.parse(raw); } catch (e) { return null; }
+    }
+
+    function usd(n, digits) {
+      if (digits == null) digits = 2;
+      return "$" + Number(n).toLocaleString("en-US", {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+      });
+    }
+
+    function signedUsd(n) {
+      var body = usd(Math.abs(n));
+      if (n > 0.005) return "+" + body;
+      if (n < -0.005) return "\u2212" + body;
+      return usd(0);
+    }
+
+    function signedPct(n, digits) {
+      if (digits == null) digits = 2;
+      var body = Math.abs(n).toFixed(digits) + "%";
+      if (n > 0) return "+" + body;
+      if (n < 0) return "\u2212" + body;
+      return body;
+    }
+
+    function fmtPT(d, withSeconds, withDate) {
+      var opts = {
+        timeZone: TZ,
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true
+      };
+      if (withSeconds) opts.second = "2-digit";
+      if (withDate) {
+        opts.weekday = "short";
+        opts.month = "short";
+        opts.day = "numeric";
+        opts.year = "numeric";
+      }
+      return new Intl.DateTimeFormat("en-US", opts).format(d) + " PT";
+    }
+
+    function bandsFor(ref) {
+      return {
+        down: Math.round(ref * 0.95 * 100) / 100,
+        up: Math.round(ref * 1.05 * 100) / 100
+      };
+    }
+
+    function loadRef() {
+      try {
+        var raw = localStorage.getItem(LS_KEY);
+        if (!raw) return { price: DEFAULT_REF, note: DEFAULT_REF_NOTE, custom: false };
+        var o = JSON.parse(raw);
+        var p = Number(o.price);
+        if (!Number.isFinite(p) || p <= 0) return { price: DEFAULT_REF, note: DEFAULT_REF_NOTE, custom: false };
+        return {
+          price: p,
+          note: o.note || ("Saved in this browser" + (o.savedAt ? " · " + o.savedAt : "")),
+          custom: true
+        };
+      } catch (e) {
+        return { price: DEFAULT_REF, note: DEFAULT_REF_NOTE, custom: false };
+      }
+    }
+
+    function saveRef(price, note) {
+      localStorage.setItem(LS_KEY, JSON.stringify({
+        price: price,
+        note: note,
+        savedAt: fmtPT(new Date(), true, true)
+      }));
+    }
+
+    var refState = loadRef();
+    var venues = {};
+    var chart = [];
+    var sockets = {};
+
+    EXCHANGES.forEach(function (ex) {
+      venues[ex.id] = {
+        id: ex.id,
+        name: ex.name,
+        quote: ex.quote,
+        usd: ex.usd,
+        price: null,
+        ts: 0,
+        status: "connecting",
+        detail: "Connecting",
+        dir: 0,
+        gotTick: false
+      };
+    });
+
+    var el = {
+      clock: document.getElementById("clock"),
+      feedBadge: document.getElementById("feedBadge"),
+      avgPrice: document.getElementById("avgPrice"),
+      avgDelta: document.getElementById("avgDelta"),
+      vsRef: document.getElementById("vsRef"),
+      spread: document.getElementById("spread"),
+      liveCount: document.getElementById("liveCount"),
+      lastAvgTime: document.getElementById("lastAvgTime"),
+      exchanges: document.getElementById("exchanges"),
+      gauge: document.getElementById("gauge"),
+      chart: document.getElementById("chart"),
+      chartCaption: document.getElementById("chartCaption"),
+      bandCaption: document.getElementById("bandCaption"),
+      refInput: document.getElementById("refInput"),
+      refForm: document.getElementById("refForm"),
+      refReset: document.getElementById("refReset"),
+      refNote: document.getElementById("refNote")
+    };
+
+    function cardHtml(v) {
+      return (
+        '<article class="ex-card" id="card-' + v.id + '">' +
+          '<div class="ex-head">' +
+            '<span class="ex-name">' + v.name + "</span>" +
+            '<span class="status st-connecting" id="st-' + v.id + '"><span class="dot"></span><span class="st-label">Connecting</span></span>' +
+          "</div>" +
+          '<div class="ex-price" id="px-' + v.id + '">—</div>' +
+          '<div class="ex-sub" id="sub-' + v.id + '">' + (v.usd ? "USD venue" : "USDT — not in USD average") + "</div>" +
+          '<div class="ex-quote">' + v.quote + "</div>" +
+        "</article>"
+      );
+    }
+
+    el.exchanges.innerHTML = EXCHANGES.map(function (ex) { return cardHtml(venues[ex.id]); }).join("");
+
+    var cards = {};
+    EXCHANGES.forEach(function (ex) {
+      cards[ex.id] = {
+        root: document.getElementById("card-" + ex.id),
+        st: document.getElementById("st-" + ex.id),
+        stLabel: document.getElementById("st-" + ex.id).querySelector(".st-label"),
+        px: document.getElementById("px-" + ex.id),
+        sub: document.getElementById("sub-" + ex.id)
+      };
+    });
+
+    function setStatus(id, status, detail) {
+      var v = venues[id];
+      v.status = status;
+      v.detail = detail || status;
+      var c = cards[id];
+      var label = status === "live" ? "Live"
+        : status === "connecting" ? "Connecting"
+        : status === "reconnect" ? "Reconnecting"
+        : status === "stale" ? "Stale"
+        : "Unavailable";
+      c.st.className = "status st-" + status;
+      c.stLabel.textContent = label;
+    }
+
+    function onTick(id, price) {
+      var v = venues[id];
+      var prev = v.price;
+      v.price = price;
+      v.ts = Date.now();
+      v.gotTick = true;
+      if (prev != null) {
+        if (price > prev) v.dir = 1;
+        else if (price < prev) v.dir = -1;
+      }
+      setStatus(id, "live");
+      renderVenue(id, prev);
+      renderHero();
+    }
+
+    function renderVenue(id, prev) {
+      var v = venues[id];
+      var c = cards[id];
+      c.px.textContent = v.price == null ? "—" : usd(v.price);
+      var bits = [];
+      if (!v.usd) bits.push("USDT");
+      if (v.price != null && v.ts) bits.push(fmtPT(new Date(v.ts), true));
+      if (v.usd && v.price != null) {
+        var avg = currentAverage();
+        if (avg) bits.unshift(signedUsd(v.price - avg.avg) + " vs avg");
+      }
+      c.sub.textContent = bits.join("  ·  ") || (v.usd ? "USD venue" : "USDT — not in USD average");
+      if (prev != null && v.price != null && prev !== v.price) {
+        c.root.classList.remove("flash-up", "flash-down");
+        void c.root.offsetWidth;
+        c.root.classList.add(v.price > prev ? "flash-up" : "flash-down");
+      }
+    }
+
+    function currentAverage() {
+      var now = Date.now();
+      var prices = [];
+      var live = 0;
+      USD_IDS.forEach(function (id) {
+        var v = venues[id];
+        if (v.price != null && v.status !== "unavailable" && now - v.ts <= STALE_MS) {
+          prices.push(v.price);
+          if (v.status === "live" || v.status === "stale") live += 1;
+        }
+      });
+      if (!prices.length) return null;
+      var sum = 0;
+      var i;
+      for (i = 0; i < prices.length; i++) sum += prices[i];
+      var min = Math.min.apply(null, prices);
+      var max = Math.max.apply(null, prices);
+      return { avg: sum / prices.length, n: prices.length, live: live, min: min, max: max, spread: max - min };
+    }
+
+    function markStale() {
+      var now = Date.now();
+      USD_IDS.concat(["okx", "binancecom", "bybit"]).forEach(function (id) {
+        var v = venues[id];
+        if (v.gotTick && v.status === "live" && now - v.ts > STALE_MS) {
+          setStatus(id, "stale", "No tick for a while");
+        }
+      });
+    }
+
+    function renderHero() {
+      var ref = refState.price;
+      var b = bandsFor(ref);
+      var a = currentAverage();
+      var liveUsd = USD_IDS.filter(function (id) { return venues[id].status === "live"; }).length;
+      var anyLive = EXCHANGES.filter(function (ex) { return venues[ex.id].status === "live"; }).length;
+      el.liveCount.innerHTML = liveUsd + " / 5<small>" + anyLive + " feeds connected</small>";
+      el.feedBadge.textContent = anyLive ? (anyLive + " live feed" + (anyLive === 1 ? "" : "s")) : "Connecting feeds";
+
+      if (!a) {
+        el.avgPrice.textContent = "—";
+        el.avgDelta.className = "avg-delta flat";
+        el.avgDelta.textContent = "Waiting for live ticks";
+        el.vsRef.innerHTML = usd(ref) + "<small>" + refState.note + "</small>";
+        el.spread.textContent = "—";
+        return;
+      }
+      var chg = ((a.avg - ref) / ref) * 100;
+      var dir = chg > 0 ? "up" : chg < 0 ? "down" : "flat";
+      el.avgPrice.textContent = usd(a.avg);
+      el.avgDelta.className = "avg-delta " + dir;
+      el.avgDelta.textContent = signedPct(chg) + "  ·  " + signedUsd(a.avg - ref) + " vs reference";
+      el.vsRef.innerHTML = signedUsd(a.avg - ref) + "<small>Ref " + usd(ref) + "  ·  bands " + usd(b.down) + " / " + usd(b.up) + "</small>";
+      el.spread.innerHTML = usd(a.spread) + "<small>" + a.n + " venue" + (a.n === 1 ? "" : "s") + " in average</small>";
+      el.lastAvgTime.textContent = fmtPT(new Date(), true);
+      recordChart(a);
+    }
+
+    var seedSource = "";
+
+    function recordChart(a) {
+      if (!a || !Number.isFinite(a.avg)) return;
+      var t = Date.now();
+      var cutoff = t - CHART_MS;
+      while (chart.length && chart[0].t < cutoff) chart.shift();
+      var last = chart[chart.length - 1];
+      if (last && !last.seeded && t - last.t < 1000) {
+        last.avg = a.avg;
+        last.min = Number.isFinite(a.min) ? a.min : a.avg;
+        last.max = Number.isFinite(a.max) ? a.max : a.avg;
+        return;
+      }
+      chart.push({
+        t: t,
+        avg: a.avg,
+        min: Number.isFinite(a.min) ? a.min : a.avg,
+        max: Number.isFinite(a.max) ? a.max : a.avg,
+        seeded: false
+      });
+    }
+
+    function mergeSeedPoints(points, sourceLabel) {
+      if (!points || !points.length) return;
+      var cutoff = Date.now() - CHART_MS;
+      var valid = points.filter(function (pt) {
+        return pt && Number.isFinite(pt.t) && Number.isFinite(pt.avg) && pt.t >= cutoff;
+      }).sort(function (x, y) { return x.t - y.t; });
+      if (!valid.length) return;
+      var firstLiveIdx = -1;
+      for (var i = 0; i < chart.length; i++) {
+        if (!chart[i].seeded) { firstLiveIdx = i; break; }
+      }
+      var liveTail = firstLiveIdx >= 0 ? chart.slice(firstLiveIdx) : [];
+      var maxSeedT = liveTail.length ? liveTail[0].t - 1000 : Infinity;
+      var keptSeed = valid.filter(function (pt) { return pt.t <= maxSeedT; });
+      chart = keptSeed.concat(liveTail);
+      seedSource = sourceLabel;
+    }
+
+    function seedCandles() {
+      fetch("https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=60")
+        .then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        })
+        .then(function (rows) {
+          if (!Array.isArray(rows) || !rows.length) throw new Error("Empty candles");
+          var pts = rows.map(function (c) {
+            var ts = Number(c[0]) * 1000;
+            var close = Number(c[4]);
+            return { t: ts, avg: close, min: close, max: close, seeded: true };
+          });
+          mergeSeedPoints(pts, "Coinbase 1m candles");
+        })
+        .catch(function () {
+          return fetch("https://api.binance.us/api/v3/klines?symbol=BTCUSD&interval=1m&limit=65")
+            .then(function (r) {
+              if (!r.ok) throw new Error("HTTP " + r.status);
+              return r.json();
+            })
+            .then(function (rows) {
+              if (!Array.isArray(rows) || !rows.length) return;
+              var pts = rows.map(function (c) {
+                var ts = Number(c[6] || c[0]);
+                var close = Number(c[4]);
+                return { t: ts, avg: close, min: close, max: close, seeded: true };
+              });
+              mergeSeedPoints(pts, "Binance.US 1m candles");
+            })
+            .catch(function () {});
+        });
+    }
+
+    function renderRefNote() {
+      var b = bandsFor(refState.price);
+      el.refInput.value = String(refState.price);
+      el.refNote.textContent = refState.note + "  ·  −5% " + usd(b.down) + "  ·  +5% " + usd(b.up);
+      el.bandCaption.textContent = "Reference " + usd(refState.price) + "  ·  −5% " + usd(b.down) + "  ·  +5% " + usd(b.up);
+    }
+
+    el.refForm.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var p = Number(el.refInput.value);
+      if (!Number.isFinite(p) || p <= 0) return;
+      refState = {
+        price: p,
+        note: "Edited " + fmtPT(new Date(), true, true),
+        custom: true
+      };
+      saveRef(p, refState.note);
+      renderRefNote();
+      renderHero();
+    });
+
+    el.refReset.addEventListener("click", function () {
+      refState = { price: DEFAULT_REF, note: DEFAULT_REF_NOTE, custom: false };
+      try { localStorage.removeItem(LS_KEY); } catch (e) {}
+      renderRefNote();
+      renderHero();
+    });
+
+    function connectExchange(spec, useFallback) {
+      var cfg = useFallback && spec.fallback ? spec.fallback : spec;
+      var urls = cfg.urls;
+      var attempt = 0;
+      var ws = null;
+      var pingTimer = null;
+      var retryTimer = null;
+      var firstTickTimer = null;
+      var stopped = false;
+      var ctx = { book: null };
+      var urlIndex = 0;
+      var openFails = 0;
+
+      ctx.reconnectNow = function () {
+        cleanup();
+        attempt = Math.max(attempt, 1);
+        open();
+      };
+
+      function cleanup() {
+        if (pingTimer) { clearInterval(pingTimer); pingTimer = null; }
+        if (firstTickTimer) { clearTimeout(firstTickTimer); firstTickTimer = null; }
+        if (ws) {
+          try { ws.onopen = ws.onmessage = ws.onerror = ws.onclose = null; ws.close(); } catch (e) {}
+          ws = null;
+        }
+      }
+
+      function schedule() {
+        if (stopped) return;
+        var v = venues[spec.id];
+        var delay = Math.min(30000, 1000 * Math.pow(2, Math.min(attempt, 5)));
+        if (!v.gotTick) setStatus(spec.id, "unavailable", "Unavailable from this network");
+        else setStatus(spec.id, "reconnect", "Reconnecting");
+        retryTimer = setTimeout(open, delay);
+      }
+
+      function open() {
+        if (stopped) return;
+        cleanup();
+        var v = venues[spec.id];
+        if (!v.gotTick) setStatus(spec.id, openFails === 0 ? "connecting" : "unavailable");
+        else setStatus(spec.id, "reconnect");
+        var url = urls[urlIndex % urls.length];
+        urlIndex += 1;
+        var opened = false;
+        try {
+          ws = new WebSocket(url);
+        } catch (e) {
+          openFails += 1;
+          failOver();
+          return;
+        }
+        sockets[spec.id] = ws;
+        ws.onopen = function () {
+          opened = true;
+          attempt = 0;
+          openFails = 0;
+          try { if (cfg.subscribe) cfg.subscribe(ws); } catch (e) {}
+          if (cfg.ping) {
+            pingTimer = setInterval(function () {
+              if (ws && ws.readyState === 1) {
+                try { cfg.ping(ws); } catch (e) {}
+              }
+            }, cfg.pingMs || 20000);
+          }
+          if (!venues[spec.id].gotTick) {
+            firstTickTimer = setTimeout(function () {
+              if (stopped || venues[spec.id].gotTick) return;
+              // Socket opened but delivered no ticker yet — try the next URL.
+              cleanup();
+              openFails += 1;
+              failOver();
+            }, 10000);
+          }
+        };
+        ws.onmessage = function (ev) {
+          var raw = ev.data;
+          if (typeof raw !== "string") return;
+          var parsed = null;
+          try { parsed = cfg.parse(raw, ctx); } catch (e) { return; }
+          if (parsed && Number.isFinite(parsed.price)) {
+            if (firstTickTimer) { clearTimeout(firstTickTimer); firstTickTimer = null; }
+            onTick(spec.id, parsed.price);
+          }
+        };
+        ws.onerror = function () {};
+        ws.onclose = function () {
+          if (!opened) {
+            openFails += 1;
+            failOver();
+            return;
+          }
+          attempt += 1;
+          schedule();
+        };
+      }
+
+      function failOver() {
+        if (stopped) return;
+        if (!useFallback && spec.fallback && openFails >= urls.length && !venues[spec.id].gotTick) {
+          cleanup();
+          connectExchange(spec, true);
+          return;
+        }
+        var delay = 200;
+        if (openFails >= urls.length) {
+          delay = Math.min(30000, 1000 * Math.pow(2, Math.min(openFails - urls.length, 5)));
+          if (!venues[spec.id].gotTick) setStatus(spec.id, "unavailable", "Unavailable from this network");
+        }
+        retryTimer = setTimeout(open, delay);
+      }
+
+      open();
+      return {
+        stop: function () { stopped = true; if (retryTimer) clearTimeout(retryTimer); cleanup(); }
+      };
+    }
+
+    function fitCanvas(canvas, cssH) {
+      var dpr = Math.max(1, window.devicePixelRatio || 1);
+      var rectW = canvas.getBoundingClientRect ? Math.floor(canvas.getBoundingClientRect().width) : 0;
+      var parentW = canvas.parentElement ? canvas.parentElement.clientWidth : 0;
+      var w = Math.max(280, canvas.clientWidth || rectW || parentW || 600);
+      var h = cssH;
+      var bw = Math.floor(w * dpr);
+      var bh = Math.floor(h * dpr);
+      if (canvas.width !== bw || canvas.height !== bh) {
+        canvas.width = bw;
+        canvas.height = bh;
+        canvas.style.height = h + "px";
+      }
+      var ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx: ctx, w: w, h: h };
+    }
+
+    function corner(ctx, x, y, w, h, len, color) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(x, y + len); ctx.lineTo(x, y); ctx.lineTo(x + len, y);
+      ctx.moveTo(x + w - len, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + len);
+      ctx.moveTo(x + w, y + h - len); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w - len, y + h);
+      ctx.moveTo(x + len, y + h); ctx.lineTo(x, y + h); ctx.lineTo(x, y + h - len);
+      ctx.stroke();
+    }
+
+    function drawTape(ctx, x, y, w, lo, hi, marks, range) {
+      var th = 14;
+      function xOf(v) { return x + ((v - lo) / (hi - lo)) * w; }
+      ctx.fillStyle = "rgba(0, 180, 220, 0.08)";
+      ctx.fillRect(x, y, w, th);
+      ctx.strokeStyle = "rgba(0, 220, 255, 0.22)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 0.5, y + 0.5, w - 1, th - 1);
+      if (range) {
+        var a = Math.max(lo, Math.min(hi, range.from));
+        var b = Math.max(lo, Math.min(hi, range.to));
+        ctx.fillStyle = range.color;
+        ctx.fillRect(xOf(a), y + 2, Math.max(1, xOf(b) - xOf(a)), th - 4);
+      }
+      marks.forEach(function (mark) {
+        var mx = xOf(Math.max(lo, Math.min(hi, mark.value)));
+        ctx.strokeStyle = mark.color;
+        ctx.lineWidth = mark.width || 2;
+        ctx.beginPath();
+        ctx.moveTo(mx, y - 3);
+        ctx.lineTo(mx, y + th + 3);
+        ctx.stroke();
+      });
+    }
+
+    function drawGauge(now) {
+      var fit = fitCanvas(el.gauge, 300);
+      var ctx = fit.ctx, w = fit.w, h = fit.h;
+      var t = now / 1000;
+      var ref = refState.price;
+      var b = bandsFor(ref);
+      var a = currentAverage();
+      var current = a ? a.avg : null;
+
+      var bg = ctx.createLinearGradient(0, 0, w, h);
+      bg.addColorStop(0, "#04080d");
+      bg.addColorStop(0.55, "#07141d");
+      bg.addColorStop(1, "#050b12");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "rgba(0, 220, 255, 0.055)";
+      ctx.lineWidth = 1;
+      var g;
+      for (g = 0; g <= w; g += 24) { ctx.beginPath(); ctx.moveTo(g + 0.5, 0); ctx.lineTo(g + 0.5, h); ctx.stroke(); }
+      for (g = 0; g <= h; g += 24) { ctx.beginPath(); ctx.moveTo(0, g + 0.5); ctx.lineTo(w, g + 0.5); ctx.stroke(); }
+      var sy = ((t * 36) % (h + 48)) - 24;
+      var scan = ctx.createLinearGradient(0, sy - 18, 0, sy + 18);
+      scan.addColorStop(0, "rgba(0, 255, 255, 0)");
+      scan.addColorStop(0.5, "rgba(0, 220, 255, 0.08)");
+      scan.addColorStop(1, "rgba(0, 255, 255, 0)");
+      ctx.fillStyle = scan;
+      ctx.fillRect(0, sy - 18, w, 36);
+      corner(ctx, 8, 8, w - 16, h - 16, 14, "rgba(0, 230, 255, 0.45)");
+
+      ctx.font = "500 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.fillStyle = "rgba(0, 230, 255, 0.9)";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillText("ALERT BANDS  //  \u00b15% FROM REFERENCE", 20, 26);
+      ctx.textAlign = "right";
+      ctx.fillStyle = "rgba(170, 220, 230, 0.55)";
+      ctx.fillText(fmtPT(new Date(), true).toUpperCase(), w - 20, 26);
+
+      var changePct = current == null ? 0 : ((current - ref) / ref) * 100;
+      var minP = -5, maxP = 5;
+      var clamped = Math.max(minP, Math.min(maxP, changePct));
+      function p2a(p) { return Math.PI + ((p - minP) / (maxP - minP)) * Math.PI; }
+      var narrow = w < 640;
+      var cx = narrow ? w / 2 : Math.min(150, w * 0.24);
+      var cy = narrow ? h * 0.53 : h * 0.56;
+      var radius = Math.min(110, narrow ? 90 : h * 0.34, narrow ? w * 0.28 : cx - 24);
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, Math.PI, Math.PI * 2, false);
+      ctx.strokeStyle = "rgba(0, 200, 255, 0.16)";
+      ctx.lineWidth = 16;
+      ctx.stroke();
+      var glow = ctx.createLinearGradient(cx - radius, cy, cx + radius, cy);
+      glow.addColorStop(0, "#ff4d6d");
+      glow.addColorStop(0.12, "#ffb000");
+      glow.addColorStop(0.3, "#00e6c3");
+      glow.addColorStop(0.5, "#00d4ff");
+      glow.addColorStop(0.7, "#00e6c3");
+      glow.addColorStop(0.88, "#ffb000");
+      glow.addColorStop(1, "#ff4d6d");
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, Math.PI, Math.PI * 2, false);
+      ctx.strokeStyle = glow;
+      ctx.lineWidth = 6;
+      ctx.stroke();
+
+      ctx.font = "500 9px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      var p;
+      for (p = minP; p <= maxP; p += 1) {
+        var ang = p2a(p);
+        var inner = radius + 11;
+        var outer = radius + (p % 5 === 0 ? 20 : 16);
+        ctx.strokeStyle = Math.abs(p) === 5 ? "rgba(255, 77, 109, 0.95)" : "rgba(0, 220, 255, 0.55)";
+        ctx.lineWidth = p % 5 === 0 ? 2 : 1;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ang) * inner, cy + Math.sin(ang) * inner);
+        ctx.lineTo(cx + Math.cos(ang) * outer, cy + Math.sin(ang) * outer);
+        ctx.stroke();
+        if (p % 2 === 0 || Math.abs(p) === 5) {
+          ctx.fillStyle = Math.abs(p) === 5 ? "rgba(255, 140, 160, 0.95)" : "rgba(180, 230, 240, 0.75)";
+          ctx.fillText((p > 0 ? "+" : "") + p + "%", cx + Math.cos(ang) * (outer + 11), cy + Math.sin(ang) * (outer + 11));
+        }
+      }
+
+      if (current != null) {
+        var pulse = 0.55 + 0.45 * Math.sin(t * 3);
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(p2a(clamped));
+        ctx.shadowColor = "rgba(0, 255, 255, " + (0.45 + 0.4 * pulse) + ")";
+        ctx.shadowBlur = 18;
+        ctx.fillStyle = "#7fffff";
+        ctx.beginPath();
+        ctx.moveTo(radius + 6, 0);
+        ctx.lineTo(-12, 5);
+        ctx.lineTo(-12, -5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#041018";
+        ctx.beginPath();
+        ctx.arc(0, 0, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#00f0ff";
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = "#e8fbff";
+      ctx.font = "600 20px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.fillText(current == null ? "—" : signedPct(changePct), cx, cy + 32);
+      ctx.font = "500 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.fillStyle = "rgba(170, 220, 230, 0.7)";
+      ctx.fillText("VS REFERENCE", cx, cy + 48);
+
+      if (narrow) {
+        var nTapeX = 24, nTapeW = w - 48, nBandY = h - 46;
+        var nMarks = [
+          { value: b.down, color: "#ff4d6d", width: 2 },
+          { value: ref, color: "rgba(255,255,255,0.7)", width: 1 },
+          { value: b.up, color: "#ff4d6d", width: 2 }
+        ];
+        if (current != null) nMarks.splice(2, 0, { value: current, color: "#00f0ff", width: 3 });
+        drawTape(ctx, nTapeX, nBandY, nTapeW, b.down, b.up, nMarks);
+        ctx.font = "500 9px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.fillStyle = "#ff8da0";
+        ctx.textAlign = "left";
+        ctx.fillText("−5%  " + usd(b.down), nTapeX, nBandY + 26);
+        ctx.textAlign = "center";
+        ctx.fillStyle = "rgba(220, 240, 245, 0.75)";
+        ctx.fillText("REF  " + usd(ref), nTapeX + nTapeW / 2, nBandY + 26);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#ff8da0";
+        ctx.fillText("+5%  " + usd(b.up), nTapeX + nTapeW, nBandY + 26);
+      } else {
+        var panelX = Math.max(cx + radius + 40, w * 0.42);
+        var panelW = w - panelX - 22;
+        var panelY = 54;
+        if (panelW > 150) {
+          ctx.textAlign = "left";
+          ctx.fillStyle = "rgba(0, 230, 255, 0.7)";
+          ctx.font = "500 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.fillText("FIVE-EXCHANGE AVERAGE", panelX, panelY);
+          ctx.fillStyle = "#f4feff";
+          ctx.font = "600 30px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.fillText(current == null ? "—" : usd(current), panelX, panelY + 34);
+          ctx.font = "500 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.fillStyle = changePct >= 0 ? "#3effc5" : "#ff6b8a";
+          ctx.fillText(
+            (current == null ? "" : signedPct(changePct) + "   " + signedUsd(current - ref) + "   ") + "REF " + usd(ref),
+            panelX,
+            panelY + 54
+          );
+          var tapeX = panelX, tapeW = panelW, bandY = panelY + 74;
+          ctx.fillStyle = "rgba(170, 220, 230, 0.6)";
+          ctx.font = "500 9px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.fillText("ALERT WINDOW  (\u22125%  TO  +5%)", tapeX, bandY - 8);
+          var marks = [
+            { value: b.down, color: "#ff4d6d", width: 2 },
+            { value: ref, color: "rgba(255,255,255,0.7)", width: 1 },
+            { value: b.up, color: "#ff4d6d", width: 2 }
+          ];
+          if (current != null) marks.splice(2, 0, { value: current, color: "#00f0ff", width: 3 });
+          drawTape(ctx, tapeX, bandY, tapeW, b.down, b.up, marks);
+          ctx.fillStyle = "#ff8da0";
+          ctx.textAlign = "left";
+          ctx.fillText("\u22125%  " + usd(b.down), tapeX, bandY + 28);
+          ctx.textAlign = "center";
+          ctx.fillStyle = "rgba(220, 240, 245, 0.75)";
+          ctx.fillText("REF  " + usd(ref), tapeX + tapeW / 2, bandY + 28);
+          ctx.textAlign = "right";
+          ctx.fillStyle = "#ff8da0";
+          ctx.fillText("+5%  " + usd(b.up), tapeX + tapeW, bandY + 28);
+          if (current != null) {
+            ctx.textAlign = "left";
+            ctx.fillStyle = "rgba(200, 240, 245, 0.8)";
+            ctx.font = "500 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+            ctx.fillText("TO +5%  " + usd(b.up - current) + "  (" + (((b.up - current) / ref) * 100).toFixed(2) + "%)", tapeX, bandY + 50);
+            ctx.textAlign = "right";
+            ctx.fillText("TO \u22125%  " + usd(current - b.down) + "  (" + (((current - b.down) / ref) * 100).toFixed(2) + "%)", tapeX + tapeW, bandY + 50);
+          }
+        }
+      }
+    }
+
+    function drawChart() {
+      var fit = fitCanvas(el.chart, 320);
+      var ctx = fit.ctx, w = fit.w, h = fit.h;
+      ctx.fillStyle = "#04080d";
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "rgba(0, 220, 255, 0.06)";
+      ctx.lineWidth = 1;
+      var i;
+      for (i = 0; i <= w; i += 32) { ctx.beginPath(); ctx.moveTo(i + 0.5, 0); ctx.lineTo(i + 0.5, h); ctx.stroke(); }
+      for (i = 0; i <= h; i += 32) { ctx.beginPath(); ctx.moveTo(0, i + 0.5); ctx.lineTo(w, i + 0.5); ctx.stroke(); }
+      corner(ctx, 6, 6, w - 12, h - 12, 12, "rgba(0, 230, 255, 0.35)");
+
+      var padL = 68, padR = 18, padT = 22, padB = 32;
+      var wallNow = Date.now();
+      var cutoff = wallNow - CHART_MS;
+      var pts = chart.filter(function (p) {
+        return p && Number.isFinite(p.t) && Number.isFinite(p.avg) && p.t >= cutoff;
+      });
+      ctx.fillStyle = "rgba(170, 220, 230, 0.65)";
+      ctx.font = "500 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textAlign = "left";
+      if (pts.length === 0) {
+        ctx.fillText("Loading 60m candles and waiting for live ticks…", padL, h / 2);
+        el.chartCaption.textContent = "Average kept in memory for 60 minutes; it clears if you close this page.";
+        return;
+      }
+
+      var dataSpan = pts[pts.length - 1].t - pts[0].t;
+      var t0 = dataSpan >= 5 * 60 * 1000 ? cutoff : Math.min(pts[0].t - 15000, wallNow - 60000);
+      var t1 = Math.max(wallNow, pts[pts.length - 1].t + 1000);
+      if (t1 <= t0) t0 = t1 - 60000;
+
+      var ys = [];
+      pts.forEach(function (p) {
+        ys.push(p.avg);
+        if (Number.isFinite(p.min)) ys.push(p.min);
+        if (Number.isFinite(p.max)) ys.push(p.max);
+      });
+      var yMin = Math.min.apply(null, ys);
+      var yMax = Math.max.apply(null, ys);
+      var spanY = yMax - yMin;
+      var pad = Math.max(12, spanY * 0.14);
+      yMin -= pad;
+      yMax += pad;
+      var ref = refState.price;
+      function xOf(t) { return padL + ((t - t0) / (t1 - t0)) * (w - padL - padR); }
+      function yOf(v) { return padT + (1 - (v - yMin) / (yMax - yMin)) * (h - padT - padB); }
+
+      ctx.strokeStyle = "rgba(0, 220, 255, 0.12)";
+      ctx.fillStyle = "rgba(170, 220, 230, 0.6)";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      var ticks = 4;
+      for (i = 0; i <= ticks; i++) {
+        var yv = yMin + ((yMax - yMin) * i) / ticks;
+        var yy = yOf(yv);
+        ctx.beginPath();
+        ctx.moveTo(padL, yy);
+        ctx.lineTo(w - padR, yy);
+        ctx.stroke();
+        ctx.fillText(usd(yv, 0), padL - 8, yy);
+      }
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
+      for (i = 0; i <= 4; i++) {
+        var tt = t0 + ((t1 - t0) * i) / 4;
+        ctx.fillText(fmtPT(new Date(tt), dataSpan < 5 * 60 * 1000), xOf(tt), h - 10);
+      }
+
+      if (ref >= yMin && ref <= yMax) {
+        ctx.strokeStyle = "rgba(255,255,255,0.28)";
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(padL, yOf(ref));
+        ctx.lineTo(w - padR, yOf(ref));
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "rgba(220, 240, 245, 0.75)";
+        ctx.textAlign = "left";
+        ctx.fillText("REF " + usd(ref), padL + 6, yOf(ref) - 6);
+      }
+
+      if (pts.length >= 2) {
+        ctx.beginPath();
+        ctx.moveTo(xOf(pts[0].t), yOf(Number.isFinite(pts[0].max) ? pts[0].max : pts[0].avg));
+        for (i = 1; i < pts.length; i++) ctx.lineTo(xOf(pts[i].t), yOf(Number.isFinite(pts[i].max) ? pts[i].max : pts[i].avg));
+        for (i = pts.length - 1; i >= 0; i--) ctx.lineTo(xOf(pts[i].t), yOf(Number.isFinite(pts[i].min) ? pts[i].min : pts[i].avg));
+        ctx.closePath();
+        ctx.fillStyle = "rgba(0, 220, 255, 0.09)";
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(xOf(pts[0].t), yOf(pts[0].avg));
+        for (i = 1; i < pts.length; i++) ctx.lineTo(xOf(pts[i].t), yOf(pts[i].avg));
+        ctx.strokeStyle = "#00f0ff";
+        ctx.lineWidth = 2;
+        ctx.shadowColor = "rgba(0, 240, 255, 0.45)";
+        ctx.shadowBlur = 10;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+
+      var last = pts[pts.length - 1];
+      ctx.fillStyle = "#3effc5";
+      ctx.beginPath();
+      ctx.arc(xOf(last.t), yOf(last.avg), 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      var spanMin = Math.max(1, Math.round((last.t - pts[0].t) / 60000));
+      var livePts = pts.filter(function (p) { return !p.seeded; }).length;
+      var prefix = seedSource ? (seedSource + " + ") : "";
+      el.chartCaption.textContent = prefix + livePts + " live sample" + (livePts === 1 ? "" : "s") + " (" + pts.length + " pts over " + spanMin + " min, PT).";
+    }
+
+    function tickClock() {
+      el.clock.textContent = fmtPT(new Date(), true, true);
+    }
+
+    var lastUi = 0;
+    function loop(now) {
+      drawGauge(now);
+      if (now - lastUi > 400) {
+        lastUi = now;
+        markStale();
+        drawChart();
+      }
+      requestAnimationFrame(loop);
+    }
+
+    function sampleEverySecond() {
+      var a = currentAverage();
+      if (a) {
+        recordChart(a);
+        el.lastAvgTime.textContent = fmtPT(new Date(), true);
+      }
+    }
+
+    window.__btcLive = {
+      getChart: function () { return chart; },
+      getVenues: function () { return venues; },
+      getAverage: currentAverage,
+      reconnect: function () { startAllFeeds(); },
+      connections: function () { return connections; }
+    };
+
+    var connections = [];
+
+    function stopAllFeeds() {
+      connections.forEach(function (c) {
+        try { if (c && c.stop) c.stop(); } catch (err) {}
+      });
+      connections = [];
+    }
+
+    function startAllFeeds() {
+      stopAllFeeds();
+      EXCHANGES.forEach(function (spec) {
+        connections.push(connectExchange(spec, false));
+      });
+    }
+
+    function handleForeground() {
+      if (document.visibilityState === "hidden") return;
+      startAllFeeds();
+    }
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") handleForeground();
+    });
+
+    window.addEventListener("pageshow", function (ev) {
+      if (ev.persisted) handleForeground();
+    });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    }
+
+    renderRefNote();
+    renderHero();
+    tickClock();
+    seedCandles();
+    setInterval(tickClock, 1000);
+    setInterval(sampleEverySecond, 1000);
+    startAllFeeds();
+    requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+# BTC Live (iPhone Home Screen web app)
+
+Live BTC/USD dashboard as a static PWA.
+
+- **Live site:** https://cofcgrad95.github.io/btc-live/
+- **Repo:** https://github.com/cofcgrad95/btc-live
+
+All asset paths are relative so the app works under the `/btc-live/` GitHub Pages subpath.
+
+## Add to an iPhone Home Screen
+
+1. Open https://cofcgrad95.github.io/btc-live/ in **Safari** (not Chrome).
+2. Tap the Share button, then **Add to Home Screen**.
+3. The icon should read **BTC Live**.
+4. Open it from the Home Screen so it runs standalone (no Safari chrome).
+
+iOS Safari suspends WebSockets when the app is backgrounded. This page
+reconnects automatically on `visibilitychange` and `pageshow` when you return.
+
+The service worker caches only the app shell (HTML, manifest, icons). It never
+caches live prices or candle API responses.
+
+Display only — this page never places orders, never asks you to sign in, and
+never connects to an exchange account.
