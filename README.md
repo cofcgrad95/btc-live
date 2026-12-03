@@ -20,5 +20,9 @@ reconnects automatically on `visibilitychange` and `pageshow` when you return.
 The service worker caches only the app shell (HTML, manifest, icons). It never
 caches live prices or candle API responses.
 
+An 8/21 EMA Cross panel shows the 8- and 21-period exponential moving averages
+on 1-hour, 4-hour, and daily Coinbase BTC-USD candles (closed candles only),
+including the most recent cross and a linked price + EMA chart.
+
 Display only — this page never places orders, never asks you to sign in, and
 never connects to an exchange account.

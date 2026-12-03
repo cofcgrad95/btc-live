@@ -1,7 +1,7 @@
 /* BTC Live app-shell service worker.
    Caches only same-origin static files. Never caches price ticks,
    WebSocket traffic, or third-party candle/API responses. */
-var CACHE_NAME = "btc-live-shell-v1";
+var CACHE_NAME = "btc-live-shell-v2";
 var SHELL_URLS = [
   "./",
   "./index.html",

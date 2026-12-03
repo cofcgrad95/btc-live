@@ -343,10 +343,199 @@
     @media (prefers-reduced-motion: reduce) {
       .ex-card.flash-up, .ex-card.flash-down, .st-live .dot { animation: none; }
     }
+    .ema-banner {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 0;
+      z-index: 80;
+      display: none;
+      padding-top: calc(10px + env(safe-area-inset-top, 0px));
+      padding-right: max(14px, env(safe-area-inset-right, 0px));
+      padding-bottom: 12px;
+      padding-left: max(14px, env(safe-area-inset-left, 0px));
+      background: rgba(6, 22, 18, 0.97);
+      border-bottom: 1px solid rgba(62, 255, 197, 0.4);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+    }
+    .ema-banner.show { display: block; }
+    .ema-banner.bear {
+      background: rgba(28, 8, 14, 0.97);
+      border-bottom-color: rgba(255, 77, 109, 0.45);
+    }
+    .ema-banner-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .ema-banner-copy {
+      font-size: 13px;
+      line-height: 1.45;
+      letter-spacing: 0.03em;
+      color: var(--text);
+    }
+    .ema-banner-copy strong {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--mint);
+      margin-bottom: 4px;
+    }
+    .ema-banner.bear .ema-banner-copy strong { color: var(--red); }
+    .ema-banner button.quiet { flex-shrink: 0; margin-top: 2px; }
+    body.ema-banner-open { padding-top: 64px; }
+    .ema-panel { margin-bottom: 16px; }
+    .ema-panel .section-h {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .ema-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .ema-card {
+      background: #050b12;
+      border: 1px solid rgba(0, 220, 255, 0.16);
+      border-radius: 12px;
+      padding: 12px 14px 14px;
+      min-height: 0;
+    }
+    .ema-card.bull { border-color: rgba(62, 255, 197, 0.28); }
+    .ema-card.bear { border-color: rgba(255, 77, 109, 0.28); }
+    .ema-card-h {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .ema-tf {
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .ema-tag {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .ema-tag.up {
+      color: var(--mint);
+      border: 1px solid rgba(62, 255, 197, 0.45);
+      background: rgba(62, 255, 197, 0.08);
+    }
+    .ema-tag.down {
+      color: var(--red);
+      border: 1px solid rgba(255, 77, 109, 0.45);
+      background: rgba(255, 77, 109, 0.08);
+    }
+    .ema-tag.flat {
+      color: var(--muted);
+      border: 1px solid rgba(170, 220, 230, 0.28);
+    }
+    .ema-vals {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .ema-vals dt {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--faint);
+      margin: 0 0 4px;
+    }
+    .ema-vals dd {
+      margin: 0;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+    .ema-vs, .ema-cross, .ema-form {
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+    .ema-cross { margin-top: 6px; color: var(--text); }
+    .ema-form { margin-top: 4px; color: var(--faint); }
+    .ema-error {
+      border: 1px solid rgba(255, 176, 0, 0.4);
+      color: var(--amber);
+      background: rgba(255, 176, 0, 0.06);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .ema-chart-wrap { margin-top: 4px; }
+    .ema-chart-h {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin: 0 2px 8px;
+      flex-wrap: wrap;
+    }
+    .ema-chart-h span {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+    .ema-tf-tabs { display: flex; gap: 6px; }
+    .ema-tf-tabs button {
+      padding: 7px 12px;
+      min-height: 36px;
+    }
+    .ema-tf-tabs button.on {
+      background: rgba(0, 240, 255, 0.22);
+      color: var(--text);
+      border-color: rgba(0, 240, 255, 0.7);
+    }
+    canvas.ema-chart {
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      background: #04080d;
+    }
+    @media (min-width: 860px) {
+      .ema-grid { grid-template-columns: repeat(3, 1fr); }
+      .ema-panel .section-h {
+        flex-direction: row;
+        align-items: baseline;
+      }
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
+    <div id="emaBanner" class="ema-banner" role="status" aria-live="polite">
+      <div class="ema-banner-inner">
+        <div class="ema-banner-copy">
+          <strong id="emaBannerKicker">8/21 EMA cross</strong>
+          <div id="emaBannerText"></div>
+        </div>
+        <button type="button" class="quiet" id="emaBannerDismiss">Dismiss</button>
+      </div>
+    </div>
+
     <header class="top">
       <div>
         <div class="eyebrow">Signal // Major exchanges</div>
@@ -409,6 +598,25 @@
       <canvas class="chart" id="chart" width="1200" height="320" aria-label="Live 60-minute price chart"></canvas>
     </div>
 
+    <div class="panel ema-panel" id="emaPanel">
+      <div class="section-h">
+        <h2>8/21 EMA Cross</h2>
+        <p id="emaCaption">Loading Coinbase BTC-USD candles…</p>
+      </div>
+      <div id="emaGrid" class="ema-grid"></div>
+      <div class="ema-chart-wrap" id="emaChartWrap">
+        <div class="ema-chart-h">
+          <span>Price + EMA 8 / 21  ·  closed candles, current bar forming</span>
+          <div class="ema-tf-tabs" id="emaTfTabs">
+            <button type="button" data-tf="1h" class="on">1H</button>
+            <button type="button" data-tf="4h">4H</button>
+            <button type="button" data-tf="1d">1D</button>
+          </div>
+        </div>
+        <canvas class="ema-chart" id="emaChart" width="1200" height="280" aria-label="Bitcoin price with 8 and 21 EMA"></canvas>
+      </div>
+    </div>
+
     <div class="panel">
       <div class="section-h">
         <h2>Reference price</h2>
@@ -429,6 +637,7 @@
       It opens public WebSocket ticker streams from your browser: Coinbase Advanced Trade BTC-USD, Kraken v2 BTC/USD, Bitstamp live_trades_btcusd, Gemini marketdata BTCUSD, Binance.US BTCUSD, OKX BTC-USDT, Binance.com BTCUSDT, and Bybit BTCUSDT.
       If a venue is geo-blocked from your network it shows Unavailable and retries in the background.
       Times are Pacific Time (PT). Default reference is $60,118.66, the five-exchange average at 10:39 AM PT on Nov 21, 2026; alert bands are −5% ($57,112.73) and +5% ($63,124.59) unless you change the reference (saved in this browser).
+      The 8/21 EMA panel uses Coinbase Exchange public BTC-USD candles (1-hour and daily; 4-hour is built from 1-hour, UTC-aligned). EMAs are standard exponential averages seeded with a simple average and are computed on closed candles only; the current candle is labeled as forming and is not included in the EMAs.
       On iPhone, open this page in Safari, tap Share, then Add to Home Screen.
     </footer>
   </div>
@@ -1482,10 +1691,543 @@
       }
     }
 
+
+    var EMA_SOURCE = "Coinbase BTC-USD";
+    var EMA_URL_1H = "https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=3600";
+    var EMA_URL_1D = "https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400";
+    var EMA_HOUR = 3600 * 1000;
+    var EMA_4H = 4 * EMA_HOUR;
+    var EMA_DAY = 86400 * 1000;
+    var EMA_REFRESH_MS = 60 * 1000;
+    var emaChartTf = "1h";
+    var emaData = {
+      ok: false,
+      error: null,
+      fetchedAt: 0,
+      source: EMA_SOURCE,
+      tfs: null
+    };
+    var emaPrevCross = {};
+    var emaArmed = false;
+
+    el.emaBanner = document.getElementById("emaBanner");
+    el.emaBannerText = document.getElementById("emaBannerText");
+    el.emaBannerKicker = document.getElementById("emaBannerKicker");
+    el.emaBannerDismiss = document.getElementById("emaBannerDismiss");
+    el.emaCaption = document.getElementById("emaCaption");
+    el.emaGrid = document.getElementById("emaGrid");
+    el.emaChart = document.getElementById("emaChart");
+    el.emaChartWrap = document.getElementById("emaChartWrap");
+    el.emaTfTabs = document.getElementById("emaTfTabs");
+
+    function parseCoinbaseCandles(rows) {
+      if (!Array.isArray(rows) || !rows.length) throw new Error("empty candle payload");
+      var out = [];
+      var i, c, t, low, high, open, close, volume;
+      for (i = 0; i < rows.length; i++) {
+        c = rows[i];
+        if (!c || c.length < 5) continue;
+        t = Number(c[0]) * 1000;
+        low = Number(c[1]);
+        high = Number(c[2]);
+        open = Number(c[3]);
+        close = Number(c[4]);
+        volume = Number(c[5]);
+        if (!Number.isFinite(t) || t <= 0) continue;
+        if (![low, high, open, close].every(function (v) { return Number.isFinite(v) && v > 0; })) continue;
+        out.push({
+          t: t,
+          open: open,
+          high: high,
+          low: low,
+          close: close,
+          volume: Number.isFinite(volume) ? volume : 0
+        });
+      }
+      out.sort(function (a, b) { return a.t - b.t; });
+      var dedup = [];
+      for (i = 0; i < out.length; i++) {
+        if (dedup.length && dedup[dedup.length - 1].t === out[i].t) dedup[dedup.length - 1] = out[i];
+        else dedup.push(out[i]);
+      }
+      if (dedup.length < 21) throw new Error("not enough candles for EMA21 (" + dedup.length + ")");
+      return dedup;
+    }
+
+    function aggregate4h(hourly, now) {
+      var buckets = {};
+      var order = [];
+      var i, c, b, o;
+      for (i = 0; i < hourly.length; i++) {
+        c = hourly[i];
+        b = Math.floor(c.t / EMA_4H) * EMA_4H;
+        if (!buckets[b]) {
+          buckets[b] = {
+            t: b,
+            open: c.open,
+            high: c.high,
+            low: c.low,
+            close: c.close,
+            volume: c.volume,
+            lastT: c.t
+          };
+          order.push(b);
+        } else {
+          o = buckets[b];
+          o.high = Math.max(o.high, c.high);
+          o.low = Math.min(o.low, c.low);
+          o.close = c.close;
+          o.volume += c.volume;
+          o.lastT = c.t;
+        }
+      }
+      var out = [];
+      var lastHourOffset = 3 * EMA_HOUR;
+      for (i = 0; i < order.length; i++) {
+        o = buckets[order[i]];
+        if ((o.t + EMA_4H) > now || o.lastT >= o.t + lastHourOffset) {
+          out.push({
+            t: o.t,
+            open: o.open,
+            high: o.high,
+            low: o.low,
+            close: o.close,
+            volume: o.volume
+          });
+        }
+      }
+      return out;
+    }
+
+    function emaSeries(closes, period) {
+      var n = closes.length;
+      var out = new Array(n);
+      var i;
+      for (i = 0; i < n; i++) out[i] = null;
+      if (n < period) return out;
+      var seed = 0;
+      for (i = 0; i < period; i++) seed += closes[i];
+      seed /= period;
+      out[period - 1] = seed;
+      var k = 2 / (period + 1);
+      var prev = seed;
+      for (i = period; i < n; i++) {
+        prev = closes[i] * k + prev * (1 - k);
+        out[i] = prev;
+      }
+      return out;
+    }
+
+    function detectCrosses(closed, e8, e21, period) {
+      var crosses = [];
+      var i, prev, curr, dir;
+      for (i = 1; i < closed.length; i++) {
+        if (e8[i - 1] == null || e21[i - 1] == null || e8[i] == null || e21[i] == null) continue;
+        prev = e8[i - 1] - e21[i - 1];
+        curr = e8[i] - e21[i];
+        dir = null;
+        if (prev <= 0 && curr > 0) dir = "BULLISH";
+        else if (prev >= 0 && curr < 0) dir = "BEARISH";
+        if (dir) {
+          crosses.push({
+            dir: dir,
+            openT: closed[i].t,
+            closeT: closed[i].t + period,
+            price: closed[i].close,
+            ema8: e8[i],
+            ema21: e21[i]
+          });
+        }
+      }
+      return crosses;
+    }
+
+    function analyzeEma(candles, period, now, label) {
+      if (!candles || !candles.length) throw new Error("no " + label + " candles");
+      var closed = candles;
+      var forming = null;
+      var last = candles[candles.length - 1];
+      if (last.t + period > now) {
+        forming = last;
+        closed = candles.slice(0, -1);
+      }
+      if (closed.length < 21) throw new Error("not enough closed " + label + " candles for EMA21");
+      var closes = closed.map(function (c) { return c.close; });
+      var e8 = emaSeries(closes, 8);
+      var e21 = emaSeries(closes, 21);
+      var ema8 = e8[e8.length - 1];
+      var ema21 = e21[e21.length - 1];
+      if (ema8 == null || ema21 == null) throw new Error("EMA missing on last closed " + label + " candle");
+      var tag = ema8 > ema21 ? "BULLISH" : ema8 < ema21 ? "BEARISH" : "FLAT";
+      var crosses = detectCrosses(closed, e8, e21, period);
+      var lastClosed = closed[closed.length - 1];
+      var price = forming ? forming.close : lastClosed.close;
+      return {
+        label: label,
+        period: period,
+        closed: closed,
+        forming: forming,
+        e8: e8,
+        e21: e21,
+        ema8: ema8,
+        ema21: ema21,
+        tag: tag,
+        crosses: crosses,
+        lastCross: crosses.length ? crosses[crosses.length - 1] : null,
+        price: price,
+        lastClose: lastClosed.close,
+        lastOpenT: lastClosed.t,
+        lastCloseT: lastClosed.t + period
+      };
+    }
+
+    function priceVsEmas(price, ema8, ema21) {
+      var vs8 = ((price - ema8) / ema8) * 100;
+      var vs21 = ((price - ema21) / ema21) * 100;
+      var loc;
+      if (price > ema8 && price > ema21) loc = "Price above both";
+      else if (price < ema8 && price < ema21) loc = "Price below both";
+      else loc = "Price between EMAs";
+      return loc + "  ·  " + signedPct(vs8) + " vs 8  ·  " + signedPct(vs21) + " vs 21";
+    }
+
+    function fetchCandles(url) {
+      return fetch(url, { cache: "no-store" }).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      }).then(parseCoinbaseCandles);
+    }
+
+    function renderEmaError(err) {
+      var when = fmtPT(new Date(emaData.fetchedAt || Date.now()), true, true);
+      el.emaCaption.textContent = EMA_SOURCE + "  ·  " + when;
+      el.emaGrid.innerHTML = '<div class="ema-error">Couldn\u2019t load ' + EMA_SOURCE + " candles. " +
+        String(err && err.message ? err.message : err) + "  ·  " + when +
+        ". Numbers are hidden rather than guessed. The panel will retry in about a minute.</div>";
+      el.emaChartWrap.style.display = "none";
+    }
+
+    function tfCardHtml(a) {
+      var cls = a.tag === "BULLISH" ? "bull" : a.tag === "BEARISH" ? "bear" : "";
+      var tagCls = a.tag === "BULLISH" ? "up" : a.tag === "BEARISH" ? "down" : "flat";
+      var gap = ((a.ema8 - a.ema21) / a.ema21) * 100;
+      var gapCls = gap > 0 ? "up" : gap < 0 ? "down" : "flat";
+      var cross;
+      if (a.lastCross) {
+        cross = "Last cross  " + a.lastCross.dir + "  ·  " +
+          fmtPT(new Date(a.lastCross.closeT), false, true) +
+          "  ·  " + usd(a.lastCross.price);
+      } else {
+        cross = "Last cross  ·  none in the loaded history";
+      }
+      var form;
+      if (a.forming) {
+        form = "Forming " + a.label + " candle until " + fmtPT(new Date(a.forming.t + a.period), false, true) +
+          "  ·  not in EMA";
+      } else {
+        form = "Last " + a.label + " candle is closed  ·  EMA current";
+      }
+      return (
+        '<article class="ema-card ' + cls + '">' +
+          '<div class="ema-card-h">' +
+            '<span class="ema-tf">' + a.label + "</span>" +
+            '<span class="ema-tag ' + tagCls + '">' + a.tag + "</span>" +
+          "</div>" +
+          '<div class="ema-vals">' +
+            "<div><dt>EMA 8</dt><dd>" + usd(a.ema8) + "</dd></div>" +
+            "<div><dt>EMA 21</dt><dd>" + usd(a.ema21) + "</dd></div>" +
+            "<div><dt>Gap</dt><dd class=\"" + gapCls + "\">" + signedPct(gap) + "</dd></div>" +
+          "</div>" +
+          '<div class="ema-vs">' + priceVsEmas(a.price, a.ema8, a.ema21) + "</div>" +
+          '<div class="ema-cross">' + cross + "</div>" +
+          '<div class="ema-form">' + form + "</div>" +
+        "</article>"
+      );
+    }
+
+    function renderEmaPanel() {
+      if (!emaData.ok || !emaData.tfs) {
+        renderEmaError(emaData.error || new Error("no data"));
+        return;
+      }
+      var tfs = emaData.tfs;
+      var when = fmtPT(new Date(emaData.fetchedAt), true, true);
+      el.emaCaption.textContent = emaData.source + "  ·  fetched " + when + "  ·  EMA on closed candles only";
+      el.emaGrid.innerHTML = [tfs["1h"], tfs["4h"], tfs["1d"]].map(tfCardHtml).join("");
+      el.emaChartWrap.style.display = "";
+      drawEmaChart();
+    }
+
+    function visibleEmaBars(a) {
+      var maxBars = a.label === "1D" ? 90 : a.label === "4H" ? 50 : 72;
+      var closed = a.closed;
+      var start = Math.max(0, closed.length - maxBars);
+      var bars = [];
+      var i;
+      for (i = start; i < closed.length; i++) {
+        bars.push({
+          t: closed[i].t,
+          close: closed[i].close,
+          ema8: a.e8[i],
+          ema21: a.e21[i],
+          forming: false
+        });
+      }
+      if (a.forming) {
+        bars.push({
+          t: a.forming.t,
+          close: a.forming.close,
+          ema8: null,
+          ema21: null,
+          forming: true
+        });
+      }
+      return bars;
+    }
+
+    function drawEmaChart() {
+      if (!el.emaChart || !emaData.ok || !emaData.tfs) return;
+      var a = emaData.tfs[emaChartTf];
+      if (!a) return;
+      var fit = fitCanvas(el.emaChart, 240);
+      var ctx = fit.ctx, w = fit.w, h = fit.h;
+      ctx.fillStyle = "#04080d";
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "rgba(0, 220, 255, 0.06)";
+      ctx.lineWidth = 1;
+      var i;
+      for (i = 0; i <= w; i += 32) { ctx.beginPath(); ctx.moveTo(i + 0.5, 0); ctx.lineTo(i + 0.5, h); ctx.stroke(); }
+      for (i = 0; i <= h; i += 32) { ctx.beginPath(); ctx.moveTo(0, i + 0.5); ctx.lineTo(w, i + 0.5); ctx.stroke(); }
+      corner(ctx, 6, 6, w - 12, h - 12, 12, "rgba(0, 230, 255, 0.35)");
+
+      var bars = visibleEmaBars(a);
+      var padL = 68, padR = 36, padT = 22, padB = 28;
+      ctx.fillStyle = "rgba(170, 220, 230, 0.65)";
+      ctx.font = "500 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+      if (bars.length < 2) {
+        ctx.textAlign = "left";
+        ctx.fillText("Not enough " + a.label + " bars to draw.", padL, h / 2);
+        return;
+      }
+      var ys = [];
+      for (i = 0; i < bars.length; i++) {
+        if (Number.isFinite(bars[i].close)) ys.push(bars[i].close);
+        if (Number.isFinite(bars[i].ema8)) ys.push(bars[i].ema8);
+        if (Number.isFinite(bars[i].ema21)) ys.push(bars[i].ema21);
+      }
+      var yMin = Math.min.apply(null, ys);
+      var yMax = Math.max.apply(null, ys);
+      var pad = Math.max(20, (yMax - yMin) * 0.14);
+      yMin -= pad;
+      yMax += pad;
+      var t0 = bars[0].t;
+      var t1 = bars[bars.length - 1].t + a.period;
+      if (t1 <= t0) t1 = t0 + a.period;
+      function xOf(t) { return padL + ((t - t0) / (t1 - t0)) * (w - padL - padR); }
+      function yOf(v) { return padT + (1 - (v - yMin) / (yMax - yMin)) * (h - padT - padB); }
+
+      ctx.strokeStyle = "rgba(0, 220, 255, 0.12)";
+      ctx.fillStyle = "rgba(170, 220, 230, 0.6)";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      for (i = 0; i <= 4; i++) {
+        var yv = yMin + ((yMax - yMin) * i) / 4;
+        var yy = yOf(yv);
+        ctx.beginPath();
+        ctx.moveTo(padL, yy);
+        ctx.lineTo(w - padR, yy);
+        ctx.stroke();
+        ctx.fillText(usd(yv, 0), padL - 8, yy);
+      }
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
+      var withDate = a.label !== "1H";
+      var xTicks = w < 600 ? 2 : 4;
+      for (i = 0; i <= xTicks; i++) {
+        var tt = t0 + ((t1 - t0) * i) / xTicks;
+        var axisLabel = new Intl.DateTimeFormat("en-US", {
+          timeZone: TZ,
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true,
+          month: withDate ? "short" : undefined,
+          day: withDate ? "numeric" : undefined
+        }).format(new Date(tt));
+        ctx.fillText(axisLabel, xOf(tt), h - 8);
+      }
+
+      // Plot at candle close time so the last closed EMA sits at the close.
+      function xClose(bar) { return xOf(bar.t + a.period); }
+
+      // Redraw axes already used xOf(t) for labels at open-ish; use close for series.
+      (function () {
+        var started = false;
+        ctx.beginPath();
+        for (i = 0; i < bars.length; i++) {
+          if (!Number.isFinite(bars[i].close)) { started = false; continue; }
+          if (!started) { ctx.moveTo(xClose(bars[i]), yOf(bars[i].close)); started = true; }
+          else ctx.lineTo(xClose(bars[i]), yOf(bars[i].close));
+        }
+        ctx.strokeStyle = "#00f0ff";
+        ctx.lineWidth = 2;
+        ctx.shadowColor = "rgba(0, 240, 255, 0.35)";
+        ctx.shadowBlur = 8;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      })();
+
+      (function () {
+        var started = false;
+        ctx.beginPath();
+        for (i = 0; i < bars.length; i++) {
+          if (!Number.isFinite(bars[i].ema8)) { started = false; continue; }
+          if (!started) { ctx.moveTo(xClose(bars[i]), yOf(bars[i].ema8)); started = true; }
+          else ctx.lineTo(xClose(bars[i]), yOf(bars[i].ema8));
+        }
+        ctx.strokeStyle = "#3effc5";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      })();
+
+      (function () {
+        var started = false;
+        ctx.beginPath();
+        for (i = 0; i < bars.length; i++) {
+          if (!Number.isFinite(bars[i].ema21)) { started = false; continue; }
+          if (!started) { ctx.moveTo(xClose(bars[i]), yOf(bars[i].ema21)); started = true; }
+          else ctx.lineTo(xClose(bars[i]), yOf(bars[i].ema21));
+        }
+        ctx.strokeStyle = "#ffb000";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      })();
+
+      var lastBar = bars[bars.length - 1];
+      ctx.fillStyle = lastBar.forming ? "#ffb000" : "#3effc5";
+      ctx.beginPath();
+      ctx.arc(xClose(lastBar), yOf(lastBar.close), 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.font = "500 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.fillStyle = "#00f0ff";
+      ctx.fillText("PRICE", padL + 6, padT + 2);
+      ctx.fillStyle = "#3effc5";
+      ctx.fillText("EMA 8", padL + 56, padT + 2);
+      ctx.fillStyle = "#ffb000";
+      ctx.fillText("EMA 21", padL + 110, padT + 2);
+      if (lastBar.forming) {
+        ctx.fillStyle = "rgba(255, 176, 0, 0.85)";
+        ctx.fillText("FORMING", padL + 170, padT + 2);
+      }
+    }
+
+    function showEmaBanner(items) {
+      if (!items || !items.length || !el.emaBanner) return;
+      var bear = items.some(function (x) { return x.dir === "BEARISH"; });
+      var bull = items.some(function (x) { return x.dir === "BULLISH"; });
+      el.emaBanner.className = "ema-banner show" + (bear && !bull ? " bear" : "");
+      el.emaBannerKicker.textContent = items.length === 1 ? "8/21 EMA cross" : "8/21 EMA crosses";
+      el.emaBannerText.innerHTML = items.map(function (x) {
+        return x.label + "  " + x.dir + "  ·  " + fmtPT(new Date(x.closeT), false, true) +
+          "  ·  " + usd(x.price);
+      }).join("<br>");
+      document.body.classList.add("ema-banner-open");
+    }
+
+    function hideEmaBanner() {
+      if (!el.emaBanner) return;
+      el.emaBanner.className = "ema-banner";
+      document.body.classList.remove("ema-banner-open");
+    }
+
+    function noteNewCrosses(tfs) {
+      var keys = ["1h", "4h", "1d"];
+      var fresh = [];
+      keys.forEach(function (k) {
+        var a = tfs[k];
+        var prev = emaPrevCross[k];
+        if (a && a.lastCross) {
+          if (emaArmed && prev && a.lastCross.closeT > prev) {
+            fresh.push({
+              label: a.label,
+              dir: a.lastCross.dir,
+              closeT: a.lastCross.closeT,
+              price: a.lastCross.price
+            });
+          }
+          emaPrevCross[k] = a.lastCross.closeT;
+        } else {
+          emaPrevCross[k] = prev || 0;
+        }
+      });
+      emaArmed = true;
+      if (fresh.length) showEmaBanner(fresh);
+    }
+
+    function loadEma() {
+      var nowFetch = Date.now();
+      return Promise.all([
+        fetchCandles(EMA_URL_1H),
+        fetchCandles(EMA_URL_1D)
+      ]).then(function (pair) {
+        var now = Date.now();
+        var hourly = pair[0];
+        var daily = pair[1];
+        var four = aggregate4h(hourly, now);
+        var tfs = {
+          "1h": analyzeEma(hourly, EMA_HOUR, now, "1H"),
+          "4h": analyzeEma(four, EMA_4H, now, "4H"),
+          "1d": analyzeEma(daily, EMA_DAY, now, "1D")
+        };
+        emaData = {
+          ok: true,
+          error: null,
+          fetchedAt: now,
+          source: EMA_SOURCE,
+          tfs: tfs
+        };
+        noteNewCrosses(tfs);
+        renderEmaPanel();
+      }).catch(function (err) {
+        emaData = {
+          ok: false,
+          error: err,
+          fetchedAt: nowFetch,
+          source: EMA_SOURCE,
+          tfs: null
+        };
+        renderEmaError(err);
+      });
+    }
+
+    if (el.emaBannerDismiss) {
+      el.emaBannerDismiss.addEventListener("click", hideEmaBanner);
+    }
+    if (el.emaTfTabs) {
+      el.emaTfTabs.addEventListener("click", function (ev) {
+        var btn = ev.target.closest ? ev.target.closest("button[data-tf]") : null;
+        if (!btn) return;
+        emaChartTf = btn.getAttribute("data-tf") || "1h";
+        var buttons = el.emaTfTabs.querySelectorAll("button[data-tf]");
+        for (var i = 0; i < buttons.length; i++) {
+          if (buttons[i].getAttribute("data-tf") === emaChartTf) buttons[i].classList.add("on");
+          else buttons[i].classList.remove("on");
+        }
+        drawEmaChart();
+      });
+    }
+    window.addEventListener("resize", function () {
+      if (emaData.ok) drawEmaChart();
+    });
+
     window.__btcLive = {
       getChart: function () { return chart; },
       getVenues: function () { return venues; },
       getAverage: currentAverage,
+      getEma: function () { return emaData; },
+      reloadEma: loadEma,
       reconnect: function () { startAllFeeds(); },
       connections: function () { return connections; }
     };
@@ -1509,6 +2251,7 @@
     function handleForeground() {
       if (document.visibilityState === "hidden") return;
       startAllFeeds();
+      loadEma();
     }
 
     document.addEventListener("visibilitychange", function () {
@@ -1527,8 +2270,10 @@
     renderHero();
     tickClock();
     seedCandles();
+    loadEma();
     setInterval(tickClock, 1000);
     setInterval(sampleEverySecond, 1000);
+    setInterval(loadEma, EMA_REFRESH_MS);
     startAllFeeds();
     requestAnimationFrame(loop);
   })();
