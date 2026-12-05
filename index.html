@@ -522,6 +522,123 @@
         align-items: baseline;
       }
     }
+
+    .hl-panel { margin-bottom: 16px; }
+    .hl-panel .section-h {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .hl-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 4px 0 14px;
+    }
+    .hl-chips button {
+      padding: 7px 8px;
+      min-height: 36px;
+      letter-spacing: 0.06em;
+    }
+    .hl-chips button.on {
+      background: rgba(0, 240, 255, 0.22);
+      color: var(--text);
+      border-color: rgba(0, 240, 255, 0.7);
+    }
+    .hl-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .hl-card {
+      background: rgba(5, 14, 20, 0.65);
+      border: 1px solid rgba(0, 220, 255, 0.16);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .hl-card.high { border-color: rgba(62, 255, 197, 0.28); }
+    .hl-card.low { border-color: rgba(255, 77, 109, 0.28); }
+    .hl-card dt {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--faint);
+      margin: 0 0 6px;
+    }
+    .hl-card .hl-px {
+      font-size: clamp(22px, 7vw, 32px);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+    .hl-card.high .hl-px { color: var(--mint); }
+    .hl-card.low .hl-px { color: var(--red); }
+    .hl-card .hl-when { margin-top: 6px; font-size: 11px; color: var(--muted); line-height: 1.4; }
+    .hl-stats {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px 16px;
+      margin-top: 12px;
+    }
+    .hl-bar-wrap { margin-top: 14px; }
+    .hl-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--faint);
+      margin-bottom: 6px;
+    }
+    .hl-bar {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255, 77, 109, 0.35), rgba(0, 240, 255, 0.15), rgba(62, 255, 197, 0.4));
+      border: 1px solid rgba(0, 220, 255, 0.2);
+    }
+    .hl-bar-marker {
+      position: absolute;
+      top: 50%;
+      width: 12px;
+      height: 12px;
+      margin-left: -6px;
+      margin-top: -6px;
+      border-radius: 50%;
+      background: var(--text);
+      border: 2px solid var(--cyan);
+      box-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
+    }
+    .hl-bar-pct {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .hl-error {
+      color: var(--amber);
+      font-size: 12px;
+      line-height: 1.45;
+      padding: 8px 2px 4px;
+    }
+    .hl-source, .hl-note {
+      margin: 10px 0 0;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .hl-source { color: var(--faint); }
+    .hl-note { color: var(--amber); }
+    @media (min-width: 560px) {
+      .hl-grid { grid-template-columns: 1fr 1fr; }
+      .hl-stats { grid-template-columns: 1fr 1fr 1fr; }
+    }
+    @media (min-width: 860px) {
+      .hl-panel .section-h {
+        flex-direction: row;
+        align-items: baseline;
+      }
+    }
   </style>
 </head>
 <body>
@@ -617,6 +734,16 @@
       </div>
     </div>
 
+
+    <div class="panel hl-panel" id="hlPanel">
+      <div class="section-h">
+        <h2>High / Low</h2>
+        <p id="hlCaption">Choose a period to load exchange candles…</p>
+      </div>
+      <div class="hl-chips" id="hlChips" role="tablist" aria-label="High and low period"></div>
+      <div id="hlBody"></div>
+    </div>
+
     <div class="panel">
       <div class="section-h">
         <h2>Reference price</h2>
@@ -638,6 +765,7 @@
       If a venue is geo-blocked from your network it shows Unavailable and retries in the background.
       Times are Pacific Time (PT). Default reference is $60,118.66, the five-exchange average at 10:39 AM PT on Nov 21, 2026; alert bands are −5% ($57,112.73) and +5% ($63,124.59) unless you change the reference (saved in this browser).
       The 8/21 EMA panel uses Coinbase Exchange public BTC-USD candles (1-hour and daily; 4-hour is built from 1-hour, UTC-aligned). EMAs are standard exponential averages seeded with a simple average and are computed on closed candles only; the current candle is labeled as forming and is not included in the EMAs.
+      The High/Low panel uses Coinbase Exchange public BTC-USD candles (1-minute, 5-minute, 1-hour, 6-hour, or daily, depending on the period). All-time also uses Bitstamp daily BTCUSD history, which starts in August 2011; Coinbase daily history starts in July 2015. If a period begins before available data, the panel notes the first date. The true all-time low was pennies in 2010, before any exchange listed BTC. High and low times are in Pacific Time; daily and 6-hour candles are UTC-aligned, and longer periods refine the extreme bar with 5-minute candles when available. The last chosen period is saved in this browser.
       On iPhone, open this page in Safari, tap Share, then Add to Home Screen.
     </footer>
   </div>
@@ -1689,6 +1817,7 @@
         recordChart(a);
         el.lastAvgTime.textContent = fmtPT(new Date(), true);
       }
+      updateHlLivePrice();
     }
 
 
@@ -2222,12 +2351,744 @@
       if (emaData.ok) drawEmaChart();
     });
 
+
+    var HL_LS_PERIOD = "btcLiveDashboard.hlPeriod";
+    var HL_LS_CACHE = "btcLiveDashboard.hlDailyCache.v1";
+    var HL_CACHE_MS = 60 * 60 * 1000;
+    var HL_CB_URL = "https://api.exchange.coinbase.com/products/BTC-USD/candles";
+    var HL_BS_URL = "https://www.bitstamp.net/api/v2/ohlc/btcusd/";
+    var HL_CB_DAILY_START = Date.UTC(2015, 6, 20);
+    var HL_BS_DAILY_START = Date.UTC(2011, 7, 18);
+    var HL_PERIODS = [
+      { id: "all", label: "All time", kind: "all", gran: 86400, long: true, mergeStamp: true },
+      { id: "10y", label: "10Y", kind: "years", n: 10, gran: 86400, long: true },
+      { id: "7y", label: "7Y", kind: "years", n: 7, gran: 86400, long: true },
+      { id: "5y", label: "5Y", kind: "years", n: 5, gran: 86400, long: true },
+      { id: "2y", label: "2Y", kind: "years", n: 2, gran: 86400, long: true },
+      { id: "1y", label: "1Y", kind: "years", n: 1, gran: 21600, long: true },
+      { id: "ytd", label: "YTD", kind: "ytd", gran: 21600, long: true },
+      { id: "6M", label: "6M", kind: "months", n: 6, gran: 21600, long: true },
+      { id: "3M", label: "3M", kind: "months", n: 3, gran: 21600, long: true },
+      { id: "1M", label: "1M", kind: "months", n: 1, gran: 21600, long: true },
+      { id: "50d", label: "50D", kind: "ms", ms: 50 * 86400 * 1000, gran: 21600, long: true },
+      { id: "2w", label: "2W", kind: "ms", ms: 14 * 86400 * 1000, gran: 3600 },
+      { id: "1w", label: "1W", kind: "ms", ms: 7 * 86400 * 1000, gran: 3600 },
+      { id: "24h", label: "24H", kind: "ms", ms: 24 * 3600 * 1000, gran: 300 },
+      { id: "12h", label: "12H", kind: "ms", ms: 12 * 3600 * 1000, gran: 300 },
+      { id: "6h", label: "6H", kind: "ms", ms: 6 * 3600 * 1000, gran: 300 },
+      { id: "1h", label: "1H", kind: "ms", ms: 3600 * 1000, gran: 60 },
+      { id: "10m", label: "10m", kind: "ms", ms: 10 * 60 * 1000, gran: 60 },
+      { id: "5m", label: "5m", kind: "ms", ms: 5 * 60 * 1000, gran: 60 },
+      { id: "3m", label: "3m", kind: "ms", ms: 3 * 60 * 1000, gran: 60 },
+      { id: "1m", label: "1m", kind: "ms", ms: 60 * 1000, gran: 60 }
+    ];
+    var HL_GRAN_LABEL = {
+      60: "1-minute",
+      300: "5-minute",
+      900: "15-minute",
+      3600: "1-hour",
+      21600: "6-hour",
+      86400: "daily"
+    };
+
+    var hlPeriod = loadHlPeriod();
+    var hlState = null;
+    var hlLoading = false;
+    var hlReqId = 0;
+    var hlTimer = null;
+    var hlDailyCache = null;
+
+    el.hlPanel = document.getElementById("hlPanel");
+    el.hlCaption = document.getElementById("hlCaption");
+    el.hlChips = document.getElementById("hlChips");
+    el.hlBody = document.getElementById("hlBody");
+
+    function loadHlPeriod() {
+      try {
+        var id = localStorage.getItem(HL_LS_PERIOD);
+        if (id && HL_PERIODS.some(function (p) { return p.id === id; })) return id;
+      } catch (err) {}
+      return "24h";
+    }
+
+    function saveHlPeriod(id) {
+      try { localStorage.setItem(HL_LS_PERIOD, id); } catch (err) {}
+    }
+
+    function hlPeriodSpec() {
+      var i;
+      for (i = 0; i < HL_PERIODS.length; i++) {
+        if (HL_PERIODS[i].id === hlPeriod) return HL_PERIODS[i];
+      }
+      return HL_PERIODS.filter(function (p) { return p.id === "24h"; })[0];
+    }
+
+    function partsPT(d) {
+      var parts = {};
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: TZ,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hourCycle: "h23"
+      }).formatToParts(d).forEach(function (p) {
+        if (p.type !== "literal") parts[p.type] = p.value;
+      });
+      return {
+        year: +parts.year,
+        month: +parts.month,
+        day: +parts.day,
+        hour: +parts.hour,
+        minute: +parts.minute,
+        second: +parts.second
+      };
+    }
+
+    function zonedPTToUtcMs(y, m, d, h, mi, s) {
+      var guess = Date.UTC(y, m - 1, d, h + 8, mi, s || 0);
+      var i, p, actual, target;
+      for (i = 0; i < 4; i++) {
+        p = partsPT(new Date(guess));
+        actual = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+        target = Date.UTC(y, m - 1, d, h, mi, s || 0);
+        guess += (target - actual);
+      }
+      return guess;
+    }
+
+    function addCalendarMonthsPT(nowMs, deltaMonths) {
+      var p = partsPT(new Date(nowMs));
+      var y = p.year;
+      var m = p.month + deltaMonths;
+      while (m <= 0) { m += 12; y -= 1; }
+      while (m > 12) { m -= 12; y += 1; }
+      var dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      var day = Math.min(p.day, dim);
+      return zonedPTToUtcMs(y, m, day, p.hour, p.minute, p.second);
+    }
+
+    function addCalendarYearsPT(nowMs, deltaYears) {
+      var p = partsPT(new Date(nowMs));
+      var y = p.year + deltaYears;
+      var dim = new Date(Date.UTC(y, p.month, 0)).getUTCDate();
+      var day = Math.min(p.day, dim);
+      return zonedPTToUtcMs(y, p.month, day, p.hour, p.minute, p.second);
+    }
+
+    function hlWindow(spec, nowMs) {
+      var start;
+      if (spec.kind === "all") start = 0;
+      else if (spec.kind === "years") start = addCalendarYearsPT(nowMs, -spec.n);
+      else if (spec.kind === "months") start = addCalendarMonthsPT(nowMs, -spec.n);
+      else if (spec.kind === "ytd") {
+        var p = partsPT(new Date(nowMs));
+        start = zonedPTToUtcMs(p.year, 1, 1, 0, 0, 0);
+      } else {
+        start = nowMs - spec.ms;
+      }
+      return { start: start, end: nowMs };
+    }
+
+    function isoZ(ms) {
+      return new Date(ms).toISOString().replace(/\.\d{3}Z$/, "Z");
+    }
+
+    function fetchJson(url) {
+      return fetch(url, { cache: "no-store" }).then(function (res) {
+        if (!res.ok) {
+          throw new Error("HTTP " + res.status + " from " + url.split("?")[0]);
+        }
+        return res.json();
+      });
+    }
+
+    function parseCbRows(rows) {
+      if (!Array.isArray(rows)) throw new Error("unexpected Coinbase candle payload");
+      var out = [];
+      var i, c, t, low, high, open, close, volume;
+      for (i = 0; i < rows.length; i++) {
+        c = rows[i];
+        if (!c || c.length < 5) continue;
+        t = Number(c[0]) * 1000;
+        low = Number(c[1]);
+        high = Number(c[2]);
+        open = Number(c[3]);
+        close = Number(c[4]);
+        volume = Number(c[5]);
+        if (!Number.isFinite(t) || t <= 0) continue;
+        if (![low, high, open, close].every(function (v) { return Number.isFinite(v) && v > 0; })) continue;
+        out.push({
+          t: t,
+          open: open,
+          high: high,
+          low: low,
+          close: close,
+          volume: Number.isFinite(volume) ? volume : 0,
+          source: "coinbase"
+        });
+      }
+      return dedupCandles(out);
+    }
+
+    function parseBsRows(payload) {
+      var rows = payload && payload.data && payload.data.ohlc;
+      if (!Array.isArray(rows)) throw new Error("unexpected Bitstamp candle payload");
+      var out = [];
+      var i, c, t, low, high, open, close, volume;
+      for (i = 0; i < rows.length; i++) {
+        c = rows[i];
+        if (!c) continue;
+        t = Number(c.timestamp) * 1000;
+        low = Number(c.low);
+        high = Number(c.high);
+        open = Number(c.open);
+        close = Number(c.close);
+        volume = Number(c.volume);
+        if (!Number.isFinite(t) || t <= 0) continue;
+        if (![low, high, open, close].every(function (v) { return Number.isFinite(v) && v > 0; })) continue;
+        out.push({
+          t: t,
+          open: open,
+          high: high,
+          low: low,
+          close: close,
+          volume: Number.isFinite(volume) ? volume : 0,
+          source: "bitstamp"
+        });
+      }
+      return dedupCandles(out);
+    }
+
+    function dedupCandles(rows) {
+      rows.sort(function (a, b) { return a.t - b.t; });
+      var out = [];
+      var i;
+      for (i = 0; i < rows.length; i++) {
+        if (out.length && out[out.length - 1].t === rows[i].t) out[out.length - 1] = rows[i];
+        else out.push(rows[i]);
+      }
+      return out;
+    }
+
+    function mergeCandleLists(a, b) {
+      return dedupCandles((a || []).concat(b || []));
+    }
+
+    function dropFutureCandles(rows, nowMs) {
+      return (rows || []).filter(function (c) { return c.t <= nowMs; });
+    }
+
+    function fetchCoinbasePages(gran, startMs, endMs) {
+      var maxSpan = 280 * gran * 1000;
+      var chunks = [];
+      var cursor = startMs;
+      function next() {
+        if (cursor > endMs) return Promise.resolve(dedupCandles(chunks.reduce(function (a, b) { return a.concat(b); }, [])));
+        var end = Math.min(endMs, cursor + maxSpan);
+        var url = HL_CB_URL + "?granularity=" + gran + "&start=" + encodeURIComponent(isoZ(cursor)) + "&end=" + encodeURIComponent(isoZ(end));
+        return fetchJson(url).then(function (rows) {
+          chunks.push(parseCbRows(rows));
+          cursor = end + gran * 1000;
+          return next();
+        }).catch(function (err) {
+          return new Promise(function (resolve, reject) {
+            setTimeout(function () {
+              fetchJson(url).then(function (rows) {
+                chunks.push(parseCbRows(rows));
+                cursor = end + gran * 1000;
+                resolve(next());
+              }).catch(reject);
+            }, 400);
+          });
+        });
+      }
+      return next();
+    }
+
+    function fetchBitstampDaily(startMs, endMs) {
+      var chunks = [];
+      var cursor = Math.floor(startMs / 1000);
+      var endSec = Math.floor(endMs / 1000);
+      function next() {
+        if (cursor > endSec) return Promise.resolve(dedupCandles(chunks.reduce(function (a, b) { return a.concat(b); }, [])));
+        var url = HL_BS_URL + "?step=86400&limit=1000&start=" + cursor;
+        return fetchJson(url).then(function (payload) {
+          var rows = parseBsRows(payload);
+          if (!rows.length) return dedupCandles(chunks.reduce(function (a, b) { return a.concat(b); }, []));
+          chunks.push(rows);
+          var last = Math.floor(rows[rows.length - 1].t / 1000);
+          if (last <= cursor) return dedupCandles(chunks.reduce(function (a, b) { return a.concat(b); }, []));
+          cursor = last + 86400;
+          return next();
+        }).catch(function (err) {
+          return new Promise(function (resolve, reject) {
+            setTimeout(function () {
+              fetchJson(url).then(function (payload) {
+                var rows = parseBsRows(payload);
+                if (!rows.length) {
+                  resolve(dedupCandles(chunks.reduce(function (a, b) { return a.concat(b); }, [])));
+                  return;
+                }
+                chunks.push(rows);
+                var last = Math.floor(rows[rows.length - 1].t / 1000);
+                if (last <= cursor) {
+                  resolve(dedupCandles(chunks.reduce(function (a, b) { return a.concat(b); }, [])));
+                  return;
+                }
+                cursor = last + 86400;
+                resolve(next());
+              }).catch(reject);
+            }, 400);
+          });
+        });
+      }
+      return next();
+    }
+
+    function readHlCache() {
+      try {
+        var raw = localStorage.getItem(HL_LS_CACHE);
+        if (!raw) return null;
+        var parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.coinbaseDaily)) return null;
+        return parsed;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function writeHlCache(cache) {
+      try {
+        localStorage.setItem(HL_LS_CACHE, JSON.stringify(cache));
+      } catch (err) {}
+    }
+
+    function ensureDailyCache(nowMs, force) {
+      var cached = hlDailyCache || readHlCache();
+      var fresh = cached && cached.fetchedAt && (nowMs - cached.fetchedAt) < HL_CACHE_MS && !force;
+      if (fresh && cached.coinbaseDaily && cached.coinbaseDaily.length) {
+        hlDailyCache = cached;
+        return Promise.resolve(cached);
+      }
+      var cbStart = cached && cached.coinbaseDaily && cached.coinbaseDaily.length && !force
+        ? Math.max(HL_CB_DAILY_START, cached.coinbaseDaily[cached.coinbaseDaily.length - 1].t - 5 * 86400 * 1000)
+        : HL_CB_DAILY_START;
+      var bsStart = cached && cached.bitstampDaily && cached.bitstampDaily.length && !force
+        ? Math.max(HL_BS_DAILY_START, cached.bitstampDaily[cached.bitstampDaily.length - 1].t - 5 * 86400 * 1000)
+        : HL_BS_DAILY_START;
+      var endMs = nowMs + 86400 * 1000;
+      return Promise.all([
+        fetchCoinbasePages(86400, cbStart, endMs),
+        fetchBitstampDaily(bsStart, endMs)
+      ]).then(function (pair) {
+        var cb = dropFutureCandles(mergeCandleLists(cached && cached.coinbaseDaily, pair[0]), nowMs);
+        var bs = dropFutureCandles(mergeCandleLists(cached && cached.bitstampDaily, pair[1]), nowMs);
+        var next = {
+          fetchedAt: nowMs,
+          coinbaseDaily: cb,
+          bitstampDaily: bs
+        };
+        hlDailyCache = next;
+        writeHlCache(next);
+        return next;
+      });
+    }
+
+    function granLabel(gran) {
+      return HL_GRAN_LABEL[gran] || (gran + "s");
+    }
+
+    function wickFlags(c, gran) {
+      var skipLow = false;
+      var skipHigh = false;
+      if (gran >= 21600) {
+        var body = Math.min(c.open, c.close);
+        if (body > 0 && c.low < body * 0.2) skipLow = true;
+        if (Math.max(c.open, c.close) > 0 && c.high > Math.max(c.open, c.close) * 5) skipHigh = true;
+      }
+      return { skipLow: skipLow, skipHigh: skipHigh };
+    }
+
+    function isImplausibleWick(c, gran) {
+      var f = wickFlags(c, gran);
+      return f.skipLow || f.skipHigh;
+    }
+
+    function findExtremes(rows, startMs, endMs, gran, omitted) {
+      var high = null;
+      var low = null;
+      var i, c, flags;
+      for (i = 0; i < rows.length; i++) {
+        c = rows[i];
+        if (c.t + gran * 1000 <= startMs) continue;
+        if (c.t > endMs) continue;
+        flags = wickFlags(c, gran);
+        if (flags.skipLow || flags.skipHigh) {
+          omitted.push({
+            t: c.t,
+            low: c.low,
+            high: c.high,
+            open: c.open,
+            close: c.close,
+            source: c.source,
+            skipLow: flags.skipLow,
+            skipHigh: flags.skipHigh
+          });
+        }
+        if (!flags.skipHigh && (!high || c.high > high.price)) {
+          high = { price: c.high, t: c.t, source: c.source, candle: c };
+        }
+        if (!flags.skipLow && (!low || c.low < low.price)) {
+          low = { price: c.low, t: c.t, source: c.source, candle: c };
+        }
+      }
+      return { high: high, low: low };
+    }
+
+    function refineExtreme(ext, gran, startMs, endMs, kind) {
+      if (!ext || gran < 3600) return Promise.resolve(ext);
+      var fine = 300;
+      var from = ext.t;
+      var to = ext.t + gran * 1000;
+      return fetchCoinbasePages(fine, from, to).then(function (rows) {
+        rows = dropFutureCandles(rows, endMs);
+        var best = null;
+        var i, c, px;
+        for (i = 0; i < rows.length; i++) {
+          c = rows[i];
+          if (c.t + fine * 1000 <= startMs) continue;
+          if (c.t > endMs) continue;
+          px = kind === "high" ? c.high : c.low;
+          if (!best || (kind === "high" ? px > best.price : px < best.price)) {
+            best = { price: px, t: c.t, source: "coinbase", candle: c, refined: true, fine: fine };
+          }
+        }
+        if (!best) return ext;
+        if (kind === "high" && best.price + 0.005 < ext.price) return ext;
+        if (kind === "low" && best.price - 0.005 > ext.price) return ext;
+        best.source = ext.source;
+        return best;
+      }).catch(function () {
+        return ext;
+      });
+    }
+
+    function hlLivePrice() {
+      if (venues.coinbase && venues.coinbase.status === "live" && venues.coinbase.price > 0) {
+        return venues.coinbase.price;
+      }
+      var a = currentAverage();
+      return a ? a.price : null;
+    }
+
+    function applyLiveToExtremes(state, nowMs) {
+      if (!state || !state.ok) return state;
+      var px = hlLivePrice();
+      if (!(px > 0)) return state;
+      state.price = px;
+      state.priceSource = (venues.coinbase && venues.coinbase.status === "live") ? "Coinbase last tick" : "USD average";
+      if (px > state.high.price) {
+        state.high = { price: px, t: nowMs, source: "live", live: true };
+      }
+      if (px < state.low.price) {
+        state.low = { price: px, t: nowMs, source: "live", live: true };
+      }
+      return state;
+    }
+
+    function sourceName(src) {
+      if (src === "bitstamp") return "Bitstamp BTCUSD";
+      if (src === "coinbase") return "Coinbase BTC-USD";
+      if (src === "live") return "live tick";
+      return src || "exchange";
+    }
+
+    function formatHlTime(ms, gran, refined) {
+      var d = new Date(ms);
+      var g = refined || gran;
+      if (g <= 300) return fmtPT(d, false, true);
+      if (g <= 3600) return fmtPT(d, false, true) + "  ·  " + granLabel(g) + " candle start";
+      if (g >= 86400) return fmtPT(d, false, true) + "  ·  UTC daily candle";
+      var end = new Date(ms + g * 1000);
+      return "during " + fmtPT(d, false, true) + " – " + fmtPT(end, false, true);
+    }
+
+    function buildHlNotes(spec, win, usedStart, omitted, sources, dataStart) {
+      var notes = [];
+      if (spec.kind === "all") {
+        notes.push("True all-time low was pennies in 2010, before any exchange listed BTC.");
+      }
+      if (spec.kind === "all" || usedStart > win.start + 60 * 1000) {
+        if (dataStart) {
+          var who = spec.mergeStamp ? "Bitstamp" : "Coinbase";
+          notes.push("data since " + fmtPT(new Date(dataStart), false, true) + " (" + who + ").");
+        }
+      }
+      if (omitted && omitted.length) {
+        omitted.forEach(function (o) {
+          var what;
+          if (o.skipHigh && o.skipLow) {
+            what = "high of " + usd(o.high) + " and low of " + usd(o.low);
+          } else if (o.skipHigh) {
+            what = "high of " + usd(o.high);
+          } else {
+            what = "low of " + usd(o.low);
+          }
+          notes.push(
+            "Omitted an implausible " + sourceName(o.source) + " " + what +
+            " on " + fmtPT(new Date(o.t), false, true) + " (open " + usd(o.open) + ", close " + usd(o.close) + ")."
+          );
+        });
+      }
+      return notes;
+    }
+
+    function computeFromRows(spec, win, rows, sources, dataStart, omitted, nowMs) {
+      var gran = spec.gran;
+      var ext = findExtremes(rows, win.start, win.end, gran, omitted);
+      if (!ext.high || !ext.low) {
+        throw new Error("no candles in this period");
+      }
+      return Promise.all([
+        refineExtreme(ext.high, gran, win.start, win.end, "high"),
+        refineExtreme(ext.low, gran, win.start, win.end, "low")
+      ]).then(function (pair) {
+        var usedStart = rows.length ? Math.max(win.start, rows[0].t) : win.start;
+        var state = {
+          ok: true,
+          error: null,
+          period: spec.id,
+          label: spec.label,
+          gran: gran,
+          start: win.start,
+          usedStart: usedStart,
+          end: win.end,
+          fetchedAt: nowMs,
+          sources: sources,
+          high: pair[0],
+          low: pair[1],
+          price: null,
+          priceSource: null,
+          notes: buildHlNotes(spec, win, usedStart, omitted, sources, dataStart),
+          dataStart: dataStart
+        };
+        return applyLiveToExtremes(state, nowMs);
+      });
+    }
+
+    function loadHighLow(force) {
+      var spec = hlPeriodSpec();
+      var nowMs = Date.now();
+      var win = hlWindow(spec, nowMs);
+      var req = ++hlReqId;
+      hlLoading = true;
+      if (el.hlCaption) {
+        el.hlCaption.textContent = "Loading " + spec.label + " candles…";
+      }
+      var work;
+      if (spec.gran === 86400) {
+        work = ensureDailyCache(nowMs, force).then(function (cache) {
+          var omitted = [];
+          var cb = dropFutureCandles(cache.coinbaseDaily, nowMs);
+          var bs = dropFutureCandles(cache.bitstampDaily || [], nowMs);
+          var rows, sources, dataStart;
+          if (spec.mergeStamp) {
+            rows = cb.concat(bs);
+            sources = "Bitstamp BTCUSD daily + Coinbase BTC-USD daily";
+            dataStart = bs.length ? bs[0].t : (cb.length ? cb[0].t : 0);
+          } else {
+            rows = cb;
+            sources = "Coinbase BTC-USD daily";
+            dataStart = cb.length ? cb[0].t : 0;
+          }
+          return computeFromRows(spec, win, rows, sources, dataStart, omitted, nowMs);
+        });
+      } else {
+        var fetchStart = Math.max(0, win.start - spec.gran * 1000);
+        work = fetchCoinbasePages(spec.gran, fetchStart, nowMs + spec.gran * 1000).then(function (rows) {
+          rows = dropFutureCandles(rows, nowMs);
+          var omitted = [];
+          var sources = "Coinbase BTC-USD " + granLabel(spec.gran);
+          var dataStart = rows.length ? rows[0].t : 0;
+          return computeFromRows(spec, win, rows, sources, dataStart, omitted, nowMs);
+        });
+      }
+      return work.then(function (state) {
+        if (req !== hlReqId) return;
+        hlState = state;
+        hlLoading = false;
+        renderHlPanel();
+        scheduleHlRefresh();
+      }).catch(function (err) {
+        if (req !== hlReqId) return;
+        hlLoading = false;
+        hlState = {
+          ok: false,
+          error: err,
+          period: spec.id,
+          label: spec.label,
+          fetchedAt: nowMs
+        };
+        renderHlError(err);
+        scheduleHlRefresh();
+      });
+    }
+
+    function hlRefreshMs(spec) {
+      if (spec.gran <= 60) return 15000;
+      if (spec.gran <= 300) return 30000;
+      if (spec.gran <= 3600) return 120000;
+      return HL_CACHE_MS;
+    }
+
+    function scheduleHlRefresh() {
+      if (hlTimer) clearTimeout(hlTimer);
+      var spec = hlPeriodSpec();
+      hlTimer = setTimeout(function () { loadHighLow(false); }, hlRefreshMs(spec));
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderHlChips() {
+      if (!el.hlChips) return;
+      el.hlChips.innerHTML = HL_PERIODS.map(function (p) {
+        var on = p.id === hlPeriod ? " on" : "";
+        return '<button type="button" role="tab" data-hl="' + p.id + '" class="' + on.trim() + '" aria-selected="' + (p.id === hlPeriod ? "true" : "false") + '">' + escapeHtml(p.label) + "</button>";
+      }).join("");
+    }
+
+    function hlPct(n) {
+      if (n == null || !Number.isFinite(n)) return "—";
+      var digits = Math.abs(n) >= 1000 ? 0 : 2;
+      var body = Math.abs(n).toLocaleString("en-US", {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+      }) + "%";
+      if (n > 0) return "+" + body;
+      if (n < 0) return "\u2212" + body;
+      return body;
+    }
+
+    function hlRangePctText(n) {
+      var digits = Math.abs(n) >= 1000 ? 0 : 2;
+      return Math.abs(n).toLocaleString("en-US", {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+      }) + "% of the low";
+    }
+
+    function hlRangeStats(state) {
+      var high = state.high.price;
+      var low = state.low.price;
+      var price = state.price;
+      var range = high - low;
+      var rangePct = low > 0 ? (range / low) * 100 : 0;
+      var belowHigh = price != null && high > 0 ? ((price - high) / high) * 100 : null;
+      var aboveLow = price != null && low > 0 ? ((price - low) / low) * 100 : null;
+      var pos = range > 0 && price != null ? Math.max(0, Math.min(1, (price - low) / range)) : null;
+      return {
+        range: range,
+        rangePct: rangePct,
+        belowHigh: belowHigh,
+        aboveLow: aboveLow,
+        pos: pos
+      };
+    }
+
+    function renderHlPanel() {
+      if (!el.hlBody) return;
+      var state = hlState;
+      if (!state || !state.ok) {
+        if (state && state.error) renderHlError(state.error);
+        return;
+      }
+      var st = hlRangeStats(state);
+      var highGran = state.high.fine || state.gran;
+      var lowGran = state.low.fine || state.gran;
+      var posPct = st.pos != null ? (st.pos * 100).toFixed(1) : "—";
+      var marker = st.pos != null
+        ? '<div class="hl-bar-marker" style="left:' + (st.pos * 100).toFixed(2) + '%;" title="Current price"></div>'
+        : "";
+      var below = hlPct(st.belowHigh);
+      var above = hlPct(st.aboveLow);
+      var notes = (state.notes || []).map(function (n) {
+        return '<p class="hl-note">' + escapeHtml(n) + "</p>";
+      }).join("");
+      el.hlCaption.textContent = state.label + "  ·  " + state.sources;
+      el.hlBody.innerHTML =
+        '<div class="hl-grid">' +
+          '<div class="hl-card high"><dt>High</dt><div class="hl-px">' + usd(state.high.price) + '</div>' +
+            '<div class="hl-when">' + escapeHtml(formatHlTime(state.high.t, state.gran, highGran)) +
+            (state.high.live ? "  ·  live tick" : "") + "</div></div>" +
+          '<div class="hl-card low"><dt>Low</dt><div class="hl-px">' + usd(state.low.price) + '</div>' +
+            '<div class="hl-when">' + escapeHtml(formatHlTime(state.low.t, state.gran, lowGran)) +
+            (state.low.live ? "  ·  live tick" : "") + "</div></div>" +
+        "</div>" +
+        '<dl class="hl-stats metrics">' +
+          '<div class="metric"><dt>Range</dt><dd>' + usd(st.range) + "<small>" + hlRangePctText(st.rangePct) + "</small></dd></div>" +
+          '<div class="metric"><dt>Below high</dt><dd class="' + (st.belowHigh != null && st.belowHigh < 0 ? "down" : "flat") + '">' + below + "</dd></div>" +
+          '<div class="metric"><dt>Above low</dt><dd class="' + (st.aboveLow != null && st.aboveLow > 0 ? "up" : "flat") + '">' + above + "</dd></div>" +
+        "</dl>" +
+        '<div class="hl-bar-wrap">' +
+          '<div class="hl-bar-label"><span>Low</span><span>High</span></div>' +
+          '<div class="hl-bar" aria-hidden="true">' + marker + "</div>" +
+          '<div class="hl-bar-pct" id="hlBarPct">' + (st.pos == null ? "Waiting for a live price" : posPct + "% of the way from the low to the high") + "</div>" +
+        "</div>" +
+        '<p class="hl-source" id="hlSource">' + escapeHtml(state.sources) + "  ·  as of " + fmtPT(new Date(state.fetchedAt), true, true) +
+        (state.price != null ? "  ·  current " + usd(state.price) + " (" + escapeHtml(state.priceSource) + ")" : "") +
+        "</p>" + notes;
+    }
+
+    function renderHlError(err) {
+      if (!el.hlBody) return;
+      var msg = (err && err.message) ? err.message : String(err || "unknown error");
+      if (el.hlCaption) el.hlCaption.textContent = "Could not load this period";
+      el.hlBody.innerHTML = '<div class="hl-error">Could not load high/low candles: ' + escapeHtml(msg) + ". The panel will retry automatically.</div>";
+    }
+
+    function updateHlLivePrice() {
+      if (!hlState || !hlState.ok) return;
+      applyLiveToExtremes(hlState, Date.now());
+      if (!el.hlBody || !el.hlBody.querySelector(".hl-px")) return;
+      renderHlPanel();
+    }
+
+    function initHighLow() {
+      renderHlChips();
+      if (el.hlChips) {
+        el.hlChips.addEventListener("click", function (ev) {
+          var btn = ev.target.closest ? ev.target.closest("button[data-hl]") : null;
+          if (!btn) return;
+          var id = btn.getAttribute("data-hl");
+          if (!id || id === hlPeriod) return;
+          hlPeriod = id;
+          saveHlPeriod(id);
+          renderHlChips();
+          if (el.hlBody) el.hlBody.innerHTML = "";
+          loadHighLow(false);
+        });
+      }
+      loadHighLow(false);
+    }
+
+
     window.__btcLive = {
       getChart: function () { return chart; },
       getVenues: function () { return venues; },
       getAverage: currentAverage,
       getEma: function () { return emaData; },
       reloadEma: loadEma,
+      getHighLow: function () { return hlState; },
+      reloadHighLow: loadHighLow,
       reconnect: function () { startAllFeeds(); },
       connections: function () { return connections; }
     };
@@ -2252,6 +3113,7 @@
       if (document.visibilityState === "hidden") return;
       startAllFeeds();
       loadEma();
+      loadHighLow(false);
     }
 
     document.addEventListener("visibilitychange", function () {
@@ -2271,6 +3133,7 @@
     tickClock();
     seedCandles();
     loadEma();
+    initHighLow();
     setInterval(tickClock, 1000);
     setInterval(sampleEverySecond, 1000);
     setInterval(loadEma, EMA_REFRESH_MS);

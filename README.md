@@ -24,5 +24,7 @@ An 8/21 EMA Cross panel shows the 8- and 21-period exponential moving averages
 on 1-hour, 4-hour, and daily Coinbase BTC-USD candles (closed candles only),
 including the most recent cross and a linked price + EMA chart.
 
+A High/Low panel lets you pick a period (all-time through 1 minute) and shows the high, the low, the range, and where the current price sits, with times in Pacific Time. Long-range daily candles are cached in this browser for about an hour.
+
 Display only — this page never places orders, never asks you to sign in, and
 never connects to an exchange account.
