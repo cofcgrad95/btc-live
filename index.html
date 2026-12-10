@@ -639,6 +639,134 @@
         align-items: baseline;
       }
     }
+
+    /* ---- 5% move alerts + IBIT panel ---- */
+    .move-alerts { display: grid; gap: 10px; margin-bottom: 16px; }
+    .move-alerts:empty { display: none; }
+    .move-alert {
+      border-radius: var(--radius);
+      padding: 12px 16px 12px 18px;
+      border: 1px solid rgba(255, 77, 109, 0.55);
+      background: rgba(28, 8, 14, 0.85);
+      box-shadow: 0 0 24px rgba(255, 77, 109, 0.08);
+    }
+    .move-alert.up {
+      border-color: rgba(62, 255, 197, 0.55);
+      background: rgba(6, 22, 18, 0.85);
+      box-shadow: 0 0 24px rgba(62, 255, 197, 0.08);
+    }
+    .move-alert-kicker {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: var(--red);
+      margin-bottom: 6px;
+    }
+    .move-alert.up .move-alert-kicker { color: var(--mint); }
+    .move-alert-main {
+      font-size: clamp(17px, 5.2vw, 22px);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+      color: var(--red);
+    }
+    .move-alert.up .move-alert-main { color: var(--mint); }
+    .move-alert-line { margin-top: 5px; font-size: 12px; line-height: 1.5; color: var(--text); font-variant-numeric: tabular-nums; }
+    .move-alert-src { margin-top: 3px; font-size: 11px; line-height: 1.45; color: var(--faint); }
+    .move-ok {
+      border: 1px solid rgba(0, 220, 255, 0.16);
+      border-radius: var(--radius);
+      padding: 9px 14px;
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .ibit-panel { margin-bottom: 16px; }
+    .ibit-panel .section-h { flex-direction: column; align-items: flex-start; gap: 6px; }
+    .ibit-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ibit-px {
+      font-size: clamp(28px, 10vw, 52px);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+      margin: 8px 0 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .ibit-chg { font-size: 15px; margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+    .ibit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 16px;
+      margin-top: 8px;
+    }
+    .ibit-grid .metric dd { font-size: 15px; }
+    .ibit-basis {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+    .ibit-basis-h {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cyan-dim);
+      margin-bottom: 8px;
+    }
+    .ibit-cmp {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(5, 14, 20, 0.65);
+      border: 1px solid rgba(0, 220, 255, 0.16);
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .ibit-cmp .ibit-cmp-h {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--faint);
+      margin-bottom: 4px;
+    }
+    .ibit-error {
+      border: 1px solid rgba(255, 176, 0, 0.4);
+      color: var(--amber);
+      background: rgba(255, 176, 0, 0.06);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .ibit-ext { margin-top: 10px; font-size: 12px; line-height: 1.5; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .ibit-source { margin: 10px 0 0; font-size: 11px; line-height: 1.5; color: var(--faint); }
+    .ibit-note { margin: 6px 0 0; font-size: 11px; line-height: 1.5; color: var(--amber); }
+    .mkt-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 600;
+      border: 1px solid rgba(170, 220, 230, 0.28);
+      color: var(--muted);
+    }
+    .mkt-pill.open { color: var(--mint); border-color: rgba(62, 255, 197, 0.45); background: rgba(62, 255, 197, 0.08); }
+    .mkt-pill.pre, .mkt-pill.after { color: var(--amber); border-color: rgba(255, 176, 0, 0.45); background: rgba(255, 176, 0, 0.08); }
+    @media (min-width: 560px) {
+      .ibit-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (min-width: 860px) {
+      .ibit-panel .section-h { flex-direction: row; align-items: baseline; }
+    }
   </style>
 </head>
 <body>
@@ -667,6 +795,8 @@
         <span class="now" id="clock">—</span>
       </div>
     </header>
+
+    <div class="move-alerts" id="moveAlerts" role="status" aria-live="polite"></div>
 
     <div class="hero">
       <div class="panel">
@@ -744,6 +874,28 @@
       <div id="hlBody"></div>
     </div>
 
+    <div class="panel ibit-panel" id="ibitPanel">
+      <div class="section-h">
+        <h2>IBIT — iShares Bitcoin Trust ETF</h2>
+        <p id="ibitCaption">NASDAQ: IBIT  ·  loading CNBC quote…</p>
+      </div>
+      <div id="ibitBody"><p class="ibit-source">Loading IBIT quote…</p></div>
+      <div class="ibit-basis">
+        <div class="ibit-basis-h">My cost basis</div>
+        <form class="ref-row" id="ibitBasisForm">
+          <div>
+            <label for="ibitBasisInput">Cost basis USD / share</label>
+            <input id="ibitBasisInput" type="number" min="0.01" step="0.01" inputmode="decimal" required />
+          </div>
+          <button type="submit">Save basis</button>
+          <button type="button" class="quiet" id="ibitBasisReset">Reset to $40.00</button>
+        </form>
+        <dl class="ibit-grid metrics" id="ibitBasisStats"></dl>
+        <p class="ibit-source">Saved only in this browser. No brokerage account is connected.</p>
+      </div>
+      <div class="ibit-cmp" id="ibitCompare"></div>
+    </div>
+
     <div class="panel">
       <div class="section-h">
         <h2>Reference price</h2>
@@ -766,6 +918,8 @@
       Times are Pacific Time (PT). Default reference is $60,118.66, the five-exchange average at 10:39 AM PT on Nov 21, 2026; alert bands are −5% ($57,112.73) and +5% ($63,124.59) unless you change the reference (saved in this browser).
       The 8/21 EMA panel uses Coinbase Exchange public BTC-USD candles (1-hour and daily; 4-hour is built from 1-hour, UTC-aligned). EMAs are standard exponential averages seeded with a simple average and are computed on closed candles only; the current candle is labeled as forming and is not included in the EMAs.
       The High/Low panel uses Coinbase Exchange public BTC-USD candles (1-minute, 5-minute, 1-hour, 6-hour, or daily, depending on the period). All-time also uses Bitstamp daily BTCUSD history, which starts in August 2011; Coinbase daily history starts in July 2015. If a period begins before available data, the panel notes the first date. The true all-time low was pennies in 2010, before any exchange listed BTC. High and low times are in Pacific Time; daily and 6-hour candles are UTC-aligned, and longer periods refine the extreme bar with 5-minute candles when available. The last chosen period is saved in this browser.
+      IBIT (NASDAQ: IBIT) quotes come from CNBC’s public quote feed (unofficial, real-time), the same keyless source MKT Live uses. If CNBC fails and a Twelve Data key is saved in this browser (by MKT Live), Twelve Data’s quote is used as a fallback; otherwise the IBIT panel shows an error. IBIT’s “today” change is versus the previous regular-session close. The IBIT cost basis defaults to $40.00 and is saved only in this browser.
+      5% move alerts: IBIT alerts when its latest price is 5% or more above or below the previous close. BTC alerts when the five-exchange USD average is 5% or more above or below the saved reference price (the same reference as the alert bands). The IBIT vs BTC comparison uses IBIT’s change versus the previous close and BTC’s change versus the Coinbase BTC-USD price 24 hours earlier (1-minute candle).
       On iPhone, open this page in Safari, tap Share, then Add to Home Screen.
     </footer>
   </div>
@@ -1203,6 +1357,7 @@
         el.avgDelta.textContent = "Waiting for live ticks";
         el.vsRef.innerHTML = usd(ref) + "<small>" + refState.note + "</small>";
         el.spread.textContent = "—";
+        if (typeof refreshMoveViews === "function") refreshMoveViews();
         return;
       }
       var chg = ((a.avg - ref) / ref) * 100;
@@ -1214,6 +1369,7 @@
       el.spread.innerHTML = usd(a.spread) + "<small>" + a.n + " venue" + (a.n === 1 ? "" : "s") + " in average</small>";
       el.lastAvgTime.textContent = fmtPT(new Date(), true);
       recordChart(a);
+      if (typeof refreshMoveViews === "function") refreshMoveViews();
     }
 
     var seedSource = "";
@@ -3062,6 +3218,481 @@
       renderHlPanel();
     }
 
+    /* ================= 5% move alerts + IBIT ================= */
+    var MOVE_ALERT_PCT = 5;
+    var IBIT_CNBC_URL = "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=IBIT&requestMethod=quick&exthrs=1&noform=1&partnerId=2&output=json";
+    var IBIT_TD_KEY_LS = "mktLive.twelveDataKey"; /* same-origin key saved by MKT Live; never committed */
+    var IBIT_BASIS_LS = "btcLiveDashboard.ibitCostBasis.v1";
+    var IBIT_DEFAULT_BASIS = 40;
+    var IBIT_POLL_OPEN_MS = 60 * 1000;
+    var IBIT_POLL_CLOSED_MS = 5 * 60 * 1000;
+    var BTC24_REFRESH_MS = 5 * 60 * 1000;
+    var ibitState = { q: null, error: null, errors: [], fetchedAt: 0, loading: true };
+    var ibitTimer = null;
+    var btc24 = { price: null, t: null, error: null, fetchedFor: 0 };
+    var ibitBasis = loadIbitBasis();
+
+    el.moveAlerts = document.getElementById("moveAlerts");
+    el.ibitCaption = document.getElementById("ibitCaption");
+    el.ibitBody = document.getElementById("ibitBody");
+    el.ibitBasisForm = document.getElementById("ibitBasisForm");
+    el.ibitBasisInput = document.getElementById("ibitBasisInput");
+    el.ibitBasisReset = document.getElementById("ibitBasisReset");
+    el.ibitBasisStats = document.getElementById("ibitBasisStats");
+    el.ibitCompare = document.getElementById("ibitCompare");
+
+    function pxNum(v) {
+      if (v == null || v === "") return null;
+      if (typeof v === "number") return Number.isFinite(v) ? v : null;
+      var s = String(v).trim().replace(/[$,]/g, "").replace(/%/g, "").replace(/^\+/, "").replace(/^[\u2212\u2013]/, "-");
+      if (!s || s === "--" || s === "\u2014" || s === "N/A") return null;
+      var n = Number(s);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function pxTime(v) {
+      if (!v) return null;
+      if (typeof v === "number") return v > 1e12 ? v : v * 1000;
+      var s = String(v).trim();
+      var m = s.match(/([+-]\d{2})(\d{2})$/);
+      if (m) s = s.slice(0, -5) + m[1] + ":" + m[2];
+      var d = new Date(s);
+      return isNaN(d.getTime()) ? null : d.getTime();
+    }
+
+    function etParts(ms) {
+      var parts = {};
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/New_York",
+        weekday: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23"
+      }).formatToParts(new Date(ms)).forEach(function (p) {
+        if (p.type !== "literal") parts[p.type] = p.value;
+      });
+      return { weekday: parts.weekday, minutes: (+parts.hour) * 60 + (+parts.minute) };
+    }
+
+    /* Clock-based US session estimate (weekends handled; exchange holidays are not). */
+    function etSessionGuess(ms) {
+      var p = etParts(ms);
+      if (p.weekday === "Sat" || p.weekday === "Sun") return "closed";
+      if (p.minutes >= 4 * 60 && p.minutes < 9 * 60 + 30) return "pre";
+      if (p.minutes >= 9 * 60 + 30 && p.minutes < 16 * 60) return "open";
+      if (p.minutes >= 16 * 60 && p.minutes < 20 * 60) return "after";
+      return "closed";
+    }
+
+    function ibitSessionOf(status) {
+      var s = String(status || "").toUpperCase();
+      if (s === "REG_MKT" || s === "REGULAR" || s === "OPEN") return "open";
+      if (s.indexOf("PRE") >= 0) return "pre";
+      if (s.indexOf("POST") >= 0 || s.indexOf("AFTER") >= 0 || s.indexOf("EXTENDED") >= 0) return "after";
+      if (s.indexOf("CLOSE") >= 0 || s.indexOf("HOLIDAY") >= 0) return "closed";
+      return "unknown";
+    }
+
+    function ibitSessionLabel(sess) {
+      if (sess === "open") return "Market open";
+      if (sess === "pre") return "Pre-market";
+      if (sess === "after") return "After-hours";
+      if (sess === "closed") return "Market closed";
+      return "Session unknown";
+    }
+
+    function dirWord(pct) {
+      if (pct == null) return "flat";
+      if (pct >= MOVE_ALERT_PCT) return "up";
+      if (pct <= -MOVE_ALERT_PCT) return "down";
+      return pct > 0 ? "up" : pct < 0 ? "down" : "flat";
+    }
+
+    function toneClass(pct) {
+      if (pct == null || Math.abs(pct) < 0.005) return "flat";
+      return pct > 0 ? "up" : "down";
+    }
+
+    /* ---------- IBIT sources ---------- */
+    function parseCnbcIbit(raw) {
+      if (!raw || Number(raw.code) !== 0) return null;
+      var last = pxNum(raw.last);
+      if (last == null || last <= 0) return null;
+      var prev = pxNum(raw.previous_day_closing);
+      var ext = raw.ExtendedMktQuote || null;
+      var sess = ibitSessionOf(raw.curmktstatus);
+      if (sess === "unknown") sess = etSessionGuess(Date.now());
+      return {
+        source: "CNBC public quote feed",
+        last: last,
+        time: pxTime(raw.last_time) || Date.now(),
+        prevClose: prev != null && prev > 0 ? prev : null,
+        change: pxNum(raw.change),
+        changePct: pxNum(raw.change_pct),
+        open: pxNum(raw.open),
+        high: pxNum(raw.high),
+        low: pxNum(raw.low),
+        session: sess,
+        sessionRaw: raw.curmktstatus || "",
+        extType: ext && ext.type ? String(ext.type).toUpperCase() : "",
+        extLast: ext ? pxNum(ext.last) : null,
+        extTime: ext ? pxTime(ext.last_time) : null
+      };
+    }
+
+    function fetchIbitCnbc() {
+      return fetch(IBIT_CNBC_URL, { cache: "no-store" }).then(function (res) {
+        if (!res.ok) throw new Error("CNBC HTTP " + res.status);
+        return res.json();
+      }).then(function (data) {
+        var list = data && data.FormattedQuoteResult && data.FormattedQuoteResult.FormattedQuote;
+        if (list && !Array.isArray(list)) list = [list];
+        if (!Array.isArray(list)) throw new Error("CNBC: unexpected response");
+        var raw = null;
+        list.forEach(function (q) { if (q && String(q.symbol).toUpperCase() === "IBIT") raw = q; });
+        var parsed = parseCnbcIbit(raw);
+        if (!parsed) throw new Error("CNBC returned no usable IBIT quote");
+        return parsed;
+      });
+    }
+
+    function ibitTdKey() {
+      try { return (localStorage.getItem(IBIT_TD_KEY_LS) || "").trim(); } catch (e) { return ""; }
+    }
+
+    function fetchIbitTwelveData() {
+      var key = ibitTdKey();
+      if (!key) return Promise.reject(new Error("Twelve Data fallback skipped (no key saved in this browser)"));
+      var url = "https://api.twelvedata.com/quote?symbol=IBIT&apikey=" + encodeURIComponent(key);
+      return fetch(url, { cache: "no-store" }).then(function (res) {
+        return res.json().catch(function () { throw new Error("Twelve Data HTTP " + res.status); });
+      }).then(function (body) {
+        if (!body || body.status === "error" || body.code) {
+          throw new Error("Twelve Data: " + String((body && (body.message || body.code)) || "quote failed"));
+        }
+        var last = pxNum(body.close);
+        if (last == null || last <= 0) throw new Error("Twelve Data returned no IBIT price");
+        var prev = pxNum(body.previous_close);
+        var sess = body.is_market_open === true ? "open" : etSessionGuess(Date.now());
+        if (body.is_market_open === false && sess === "open") sess = "closed";
+        var t = pxNum(body.timestamp);
+        return {
+          source: "Twelve Data quote (fallback)",
+          last: last,
+          time: t ? t * 1000 : Date.now(),
+          prevClose: prev != null && prev > 0 ? prev : null,
+          change: pxNum(body.change),
+          changePct: pxNum(body.percent_change),
+          open: pxNum(body.open),
+          high: pxNum(body.high),
+          low: pxNum(body.low),
+          session: sess,
+          sessionRaw: "",
+          extType: "",
+          extLast: null,
+          extTime: null
+        };
+      });
+    }
+
+    function loadIbit() {
+      var errors = [];
+      return fetchIbitCnbc().catch(function (err) {
+        errors.push(err && err.message ? err.message : "CNBC request failed");
+        return fetchIbitTwelveData();
+      }).then(function (q) {
+        ibitState.q = q;
+        ibitState.error = null;
+        ibitState.errors = errors;
+        ibitState.fetchedAt = Date.now();
+        ibitState.loading = false;
+      }).catch(function (err) {
+        errors.push(err && err.message ? err.message : "Twelve Data request failed");
+        ibitState.error = errors.join("  ·  ");
+        ibitState.errors = errors;
+        ibitState.loading = false;
+      }).then(function () {
+        renderIbit();
+        renderMoveAlerts();
+        scheduleIbit();
+      });
+    }
+
+    function scheduleIbit() {
+      if (ibitTimer) clearTimeout(ibitTimer);
+      var sess = ibitState.q ? ibitState.q.session : etSessionGuess(Date.now());
+      var ms = (sess === "open" || sess === "pre" || sess === "after") ? IBIT_POLL_OPEN_MS : IBIT_POLL_CLOSED_MS;
+      if (ibitState.error && !ibitState.q) ms = IBIT_POLL_OPEN_MS;
+      ibitTimer = setTimeout(function () {
+        if (document.visibilityState === "hidden") { scheduleIbit(); return; }
+        loadIbit();
+        loadBtc24h();
+      }, ms);
+    }
+
+    /* Latest tradable IBIT price: extended-hours print when in pre/after-hours and newer than the regular last. */
+    function ibitLatest(q) {
+      if (!q) return null;
+      var useExt = (q.session === "pre" || q.session === "after") && q.extLast != null && q.extLast > 0 &&
+        (!q.extTime || !q.time || q.extTime >= q.time - 60 * 1000);
+      if (useExt) {
+        return { price: q.extLast, time: q.extTime || q.time, kind: q.session === "pre" ? "Pre-market price" : "After-hours price" };
+      }
+      return { price: q.last, time: q.time, kind: q.session === "closed" ? "Last regular-session price" : "Last price" };
+    }
+
+    function ibitChange(q) {
+      var latest = ibitLatest(q);
+      if (!q || !latest || q.prevClose == null) return { latest: latest, change: null, pct: null };
+      var ch = latest.price - q.prevClose;
+      return { latest: latest, change: ch, pct: (ch / q.prevClose) * 100 };
+    }
+
+    /* ---------- cost basis ---------- */
+    function loadIbitBasis() {
+      try {
+        var raw = localStorage.getItem(IBIT_BASIS_LS);
+        if (raw) {
+          var o = JSON.parse(raw);
+          var p = Number(o && o.basis);
+          if (Number.isFinite(p) && p > 0) return { basis: p, custom: true };
+        }
+      } catch (e) {}
+      return { basis: IBIT_DEFAULT_BASIS, custom: false };
+    }
+
+    function saveIbitBasis(p) {
+      try { localStorage.setItem(IBIT_BASIS_LS, JSON.stringify({ basis: p, savedAt: Date.now() })); } catch (e) {}
+    }
+
+    /* ---------- BTC 24h reference (Coinbase 1-minute candle) ---------- */
+    function loadBtc24h() {
+      var now = Date.now();
+      var target = now - 24 * 3600 * 1000;
+      var bucket = Math.floor(target / 60000) * 60000;
+      if (btc24.fetchedFor === bucket && btc24.price != null) return Promise.resolve();
+      var url = "https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=60&start=" +
+        encodeURIComponent(new Date(bucket - 3 * 60000).toISOString()) + "&end=" +
+        encodeURIComponent(new Date(bucket + 3 * 60000).toISOString());
+      return fetch(url, { cache: "no-store" }).then(function (res) {
+        if (!res.ok) throw new Error("Coinbase candles HTTP " + res.status);
+        return res.json();
+      }).then(function (rows) {
+        if (!Array.isArray(rows)) throw new Error("Coinbase candles: unexpected response");
+        var best = null;
+        rows.forEach(function (r) {
+          if (!Array.isArray(r)) return;
+          var t = Number(r[0]) * 1000;
+          var open = Number(r[3]);
+          if (!Number.isFinite(t) || !Number.isFinite(open) || open <= 0) return;
+          if (t === bucket) best = { t: t, price: open };
+        });
+        if (!best) {
+          rows.forEach(function (r) {
+            if (!Array.isArray(r)) return;
+            var t = Number(r[0]) * 1000;
+            var open = Number(r[3]);
+            if (!Number.isFinite(t) || !Number.isFinite(open) || open <= 0 || t > bucket) return;
+            if (!best || t > best.t) best = { t: t, price: open };
+          });
+        }
+        if (!best) throw new Error("No Coinbase candle near 24h ago");
+        btc24 = { price: best.price, t: best.t, error: null, fetchedFor: bucket };
+      }).catch(function (err) {
+        btc24.error = err && err.message ? err.message : "Coinbase 24h lookup failed";
+      }).then(function () {
+        renderIbit();
+      });
+    }
+
+    function btcAvgNow() {
+      var a = currentAverage();
+      if (!a) return null;
+      var liveUsd = USD_IDS.filter(function (id) { return venues[id].status === "live"; }).length;
+      return { avg: a.avg, n: a.n, live: liveUsd, t: Date.now() };
+    }
+
+    function btcRefChange() {
+      var a = btcAvgNow();
+      if (!a) return null;
+      var ref = refState.price;
+      return { cur: a.avg, n: a.n, t: a.t, ref: ref, refNote: refState.note, change: a.avg - ref, pct: ((a.avg - ref) / ref) * 100 };
+    }
+
+    /* ---------- rendering ---------- */
+    function alertCardHtml(headline, asset, pct, mainLines, srcLine) {
+      var up = pct > 0;
+      return '<div class="move-alert ' + (up ? "up" : "down") + '">' +
+        '<span class="move-alert-kicker">5% move alert  ·  ' + escapeHtml(asset) + "</span>" +
+        '<div class="move-alert-main">' + escapeHtml(headline) + "</div>" +
+        mainLines.map(function (l) { return '<div class="move-alert-line">' + l + "</div>"; }).join("") +
+        '<div class="move-alert-src">' + srcLine + "</div>" +
+        "</div>";
+    }
+
+    function renderMoveAlerts() {
+      if (!el.moveAlerts) return;
+      var cards = [];
+      var okBits = [];
+
+      var b = btcRefChange();
+      if (b) {
+        if (Math.abs(b.pct) >= MOVE_ALERT_PCT) {
+          cards.push(alertCardHtml("BTC " + (b.pct > 0 ? "UP " : "DOWN ") + signedPct(b.pct) + " vs reference", "Bitcoin", b.pct,
+            [
+              "Current " + usd(b.cur) + " (" + b.n + "-exchange USD average, " + fmtPT(new Date(b.t), true) + ")",
+              "Reference " + usd(b.ref) + "  ·  " + escapeHtml(b.refNote || "saved reference")
+            ],
+            "Change " + signedUsd(b.change) + "  ·  bands " + usd(bandsFor(b.ref).down) + " / " + usd(bandsFor(b.ref).up) +
+            "  ·  source: live exchange WebSockets"));
+        } else {
+          okBits.push("BTC " + signedPct(b.pct) + " vs reference " + usd(b.ref));
+        }
+      } else {
+        okBits.push("BTC: waiting for live exchange ticks");
+      }
+
+      var q = ibitState.q;
+      var ic = ibitChange(q);
+      if (q && ic.pct != null) {
+        if (Math.abs(ic.pct) >= MOVE_ALERT_PCT) {
+          cards.push(alertCardHtml("IBIT " + (ic.pct > 0 ? "UP " : "DOWN ") + signedPct(ic.pct) + " vs previous close", "IBIT", ic.pct,
+            [
+              escapeHtml(ic.latest.kind) + " " + usd(ic.latest.price) + " (" + fmtPT(new Date(ic.latest.time), true, true) + ")",
+              "Previous close " + usd(q.prevClose)
+            ],
+            "Change " + signedUsd(ic.change) + "  ·  " + escapeHtml(ibitSessionLabel(q.session)) + "  ·  source: " + escapeHtml(q.source)));
+        } else {
+          okBits.push("IBIT " + signedPct(ic.pct) + " vs previous close " + usd(q.prevClose));
+        }
+      } else if (ibitState.error && !q) {
+        okBits.push("IBIT: quote unavailable");
+      }
+
+      var html = cards.join("");
+      if (!cards.length && okBits.length) {
+        html = '<div class="move-ok">No 5% move alert  ·  ' + okBits.join("  ·  ") + "</div>";
+      } else if (cards.length && okBits.length) {
+        html += '<div class="move-ok">' + okBits.join("  ·  ") + "</div>";
+      }
+      if (el.moveAlerts.innerHTML !== html) el.moveAlerts.innerHTML = html;
+    }
+
+    function renderIbitBasis() {
+      if (!el.ibitBasisInput || !el.ibitBasisStats) return;
+      if (document.activeElement !== el.ibitBasisInput) el.ibitBasisInput.value = ibitBasis.basis.toFixed(2);
+      var q = ibitState.q;
+      var ic = ibitChange(q);
+      var price = ic.latest ? ic.latest.price : null;
+      var diff = price != null ? price - ibitBasis.basis : null;
+      var pct = price != null ? (diff / ibitBasis.basis) * 100 : null;
+      el.ibitBasisStats.innerHTML =
+        '<div class="metric"><dt>Cost basis</dt><dd>' + usd(ibitBasis.basis) + "<small>" + (ibitBasis.custom ? "Saved in this browser" : "Default $40.00") + "</small></dd></div>" +
+        '<div class="metric"><dt>Gain / loss per share</dt><dd class="' + toneClass(diff) + '">' + (diff == null ? "\u2014" : signedUsd(diff)) + "</dd></div>" +
+        '<div class="metric"><dt>Gain / loss %</dt><dd class="' + toneClass(pct) + '">' + (pct == null ? "\u2014" : signedPct(pct)) + "<small>vs cost basis</small></dd></div>";
+    }
+
+    function renderIbitCompare() {
+      if (!el.ibitCompare) return;
+      var q = ibitState.q;
+      var ic = ibitChange(q);
+      var a = btcAvgNow();
+      var ibitTxt = (q && ic.pct != null)
+        ? '<span class="' + toneClass(ic.pct) + '">IBIT ' + signedPct(ic.pct) + "</span> vs previous close " + usd(q.prevClose)
+        : "IBIT \u2014";
+      var btcTxt;
+      if (a && btc24.price != null) {
+        var p = ((a.avg - btc24.price) / btc24.price) * 100;
+        btcTxt = '<span class="' + toneClass(p) + '">BTC ' + signedPct(p) + "</span> vs " + usd(btc24.price) +
+          " at " + fmtPT(new Date(btc24.t), false, true) + " (Coinbase 1-min candle)";
+      } else if (btc24.error) {
+        btcTxt = "BTC 24h \u2014 (" + escapeHtml(btc24.error) + ")";
+      } else {
+        btcTxt = "BTC 24h \u2014";
+      }
+      el.ibitCompare.innerHTML = '<span class="ibit-cmp-h">IBIT vs BTC</span>' + ibitTxt + "<br>" + btcTxt;
+    }
+
+    function renderIbit() {
+      if (!el.ibitBody) return;
+      var q = ibitState.q;
+      if (!q) {
+        el.ibitCaption.textContent = "NASDAQ: IBIT";
+        if (ibitState.loading) {
+          el.ibitBody.innerHTML = '<p class="ibit-source">Loading IBIT quote\u2026</p>';
+        } else {
+          el.ibitBody.innerHTML = '<div class="ibit-error">IBIT quote unavailable \u2014 ' + escapeHtml(ibitState.error || "sources failed") +
+            ". No price is shown because none was received.</div>";
+        }
+        renderIbitBasis();
+        renderIbitCompare();
+        return;
+      }
+      var ic = ibitChange(q);
+      var latest = ic.latest;
+      var sess = q.session;
+      var ageMs = Date.now() - ibitState.fetchedAt;
+      var stale = ibitState.error || ((sess === "open" || sess === "pre" || sess === "after") && ageMs > 3 * IBIT_POLL_OPEN_MS);
+      el.ibitCaption.textContent = "NASDAQ: IBIT  ·  " + q.source;
+
+      var regLine = "";
+      if (latest.price !== q.last) {
+        regLine = '<div class="ibit-ext">Regular-session last ' + usd(q.last) + " at " + fmtPT(new Date(q.time), true, true) + "</div>";
+      }
+      var dayHl = (q.high != null || q.low != null)
+        ? (q.high != null ? usd(q.high) : "\u2014") + " / " + (q.low != null ? usd(q.low) : "\u2014")
+        : "\u2014";
+
+      el.ibitBody.innerHTML =
+        '<div class="ibit-head">' +
+          '<span class="avg-label">' + escapeHtml(latest.kind) + "</span>" +
+          '<span class="mkt-pill ' + sess + '">' + escapeHtml(ibitSessionLabel(sess)) + "</span>" +
+        "</div>" +
+        '<div class="ibit-px">' + usd(latest.price) + "</div>" +
+        '<div class="ibit-chg ' + toneClass(ic.pct) + '">' +
+          (ic.pct == null ? "Previous close unavailable" : signedUsd(ic.change) + "  ·  " + signedPct(ic.pct) + " vs previous close") +
+          (ic.pct != null && Math.abs(ic.pct) >= MOVE_ALERT_PCT ? '  ·  <strong>5% move</strong>' : "") +
+        "</div>" +
+        regLine +
+        '<dl class="ibit-grid metrics">' +
+          '<div class="metric"><dt>Previous close</dt><dd>' + (q.prevClose != null ? usd(q.prevClose) : "\u2014") + "</dd></div>" +
+          '<div class="metric"><dt>Day high / low</dt><dd>' + dayHl + "</dd></div>" +
+          '<div class="metric"><dt>Quote time</dt><dd style="font-size:13px;">' + fmtPT(new Date(latest.time), true, true) + "</dd></div>" +
+          '<div class="metric"><dt>Source</dt><dd style="font-size:13px;">' + escapeHtml(q.source) + "</dd></div>" +
+        "</dl>" +
+        (stale ? '<p class="ibit-note">Refresh problem \u2014 showing the last quote received at ' + fmtPT(new Date(ibitState.fetchedAt), true, true) +
+          (ibitState.error ? " (" + escapeHtml(ibitState.error) + ")" : "") + "</p>" : "") +
+        '<p class="ibit-source">Fetched ' + fmtPT(new Date(ibitState.fetchedAt), true, true) +
+          "  ·  refreshes every minute in pre-market, regular, and after-hours; every 5 minutes when closed.</p>";
+      renderIbitBasis();
+      renderIbitCompare();
+    }
+
+    if (el.ibitBasisForm) {
+      el.ibitBasisForm.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var p = Number(el.ibitBasisInput.value);
+        if (!Number.isFinite(p) || p <= 0) return;
+        ibitBasis = { basis: Math.round(p * 100) / 100, custom: true };
+        saveIbitBasis(ibitBasis.basis);
+        el.ibitBasisInput.blur();
+        renderIbitBasis();
+      });
+    }
+    if (el.ibitBasisReset) {
+      el.ibitBasisReset.addEventListener("click", function () {
+        ibitBasis = { basis: IBIT_DEFAULT_BASIS, custom: false };
+        try { localStorage.removeItem(IBIT_BASIS_LS); } catch (e) {}
+        renderIbitBasis();
+      });
+    }
+
+    function refreshMoveViews() {
+      renderMoveAlerts();
+      renderIbitCompare();
+    }
+
+
     function initHighLow() {
       renderHlChips();
       if (el.hlChips) {
@@ -3114,6 +3745,8 @@
       startAllFeeds();
       loadEma();
       loadHighLow(false);
+      loadIbit();
+      loadBtc24h();
     }
 
     document.addEventListener("visibilitychange", function () {
@@ -3134,6 +3767,11 @@
     seedCandles();
     loadEma();
     initHighLow();
+    renderIbit();
+    loadIbit();
+    loadBtc24h();
+    setInterval(refreshMoveViews, 5000);
+    setInterval(loadBtc24h, BTC24_REFRESH_MS);
     setInterval(tickClock, 1000);
     setInterval(sampleEverySecond, 1000);
     setInterval(loadEma, EMA_REFRESH_MS);

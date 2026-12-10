@@ -28,3 +28,7 @@ A High/Low panel lets you pick a period (all-time through 1 minute) and shows th
 
 Display only — this page never places orders, never asks you to sign in, and
 never connects to an exchange account.
+
+A 5% move alert strip at the top of the page flags when Bitcoin (five-exchange USD average vs the saved reference price) or IBIT (vs the previous close) is 5% or more up or down.
+
+An IBIT (iShares Bitcoin Trust ETF, NASDAQ) panel shows the latest price, previous close, today's $ and % change, day high/low, market session, quote time in Pacific Time, and source. Quotes come from CNBC's public keyless quote feed; if that fails and a Twelve Data key is saved in this browser by MKT Live, Twelve Data is the fallback. An editable cost basis (default $40.00, saved only in this browser) shows gain/loss vs basis, and a small IBIT vs BTC line compares IBIT's change vs previous close with BTC's change vs the Coinbase price 24 hours earlier.
