@@ -394,6 +394,8 @@
       align-items: flex-start;
       gap: 6px;
     }
+    #emaCaption { min-width: 0; overflow-wrap: anywhere; line-height: 1.5; text-align: right; }
+    @media (max-width: 859px) { #emaCaption { text-align: left; } }
     .ema-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -497,7 +499,7 @@
       text-transform: uppercase;
       color: var(--faint);
     }
-    .ema-tf-tabs { display: flex; gap: 6px; }
+    .ema-tf-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
     .ema-tf-tabs button {
       padding: 7px 12px;
       min-height: 36px;
@@ -848,16 +850,16 @@
     <div class="panel ema-panel" id="emaPanel">
       <div class="section-h">
         <h2>8/21 EMA Cross</h2>
-        <p id="emaCaption">Loading Coinbase BTC-USD candles…</p>
+        <p id="emaCaption">Loading daily BTC-USD history…</p>
       </div>
       <div id="emaGrid" class="ema-grid"></div>
       <div class="ema-chart-wrap" id="emaChartWrap">
         <div class="ema-chart-h">
           <span>Price + EMA 8 / 21  ·  closed candles, current bar forming</span>
           <div class="ema-tf-tabs" id="emaTfTabs">
-            <button type="button" data-tf="1h" class="on">1H</button>
-            <button type="button" data-tf="4h">4H</button>
-            <button type="button" data-tf="1d">1D</button>
+            <button type="button" data-tf="1w" class="on">Weekly</button>
+            <button type="button" data-tf="1m">Monthly</button>
+            <button type="button" data-tf="3m">Quarterly</button>
           </div>
         </div>
         <canvas class="ema-chart" id="emaChart" width="1200" height="280" aria-label="Bitcoin price with 8 and 21 EMA"></canvas>
@@ -916,7 +918,7 @@
       It opens public WebSocket ticker streams from your browser: Coinbase Advanced Trade BTC-USD, Kraken v2 BTC/USD, Bitstamp live_trades_btcusd, Gemini marketdata BTCUSD, Binance.US BTCUSD, OKX BTC-USDT, Binance.com BTCUSDT, and Bybit BTCUSDT.
       If a venue is geo-blocked from your network it shows Unavailable and retries in the background.
       Times are Pacific Time (PT). Default reference is $60,118.66, the five-exchange average at 10:39 AM PT on Nov 21, 2026; alert bands are −5% ($57,112.73) and +5% ($63,124.59) unless you change the reference (saved in this browser).
-      The 8/21 EMA panel uses Coinbase Exchange public BTC-USD candles (1-hour and daily; 4-hour is built from 1-hour, UTC-aligned). EMAs are standard exponential averages seeded with a simple average and are computed on closed candles only; the current candle is labeled as forming and is not included in the EMAs.
+      The 8/21 EMA panel builds weekly, monthly, and quarterly candles from daily history: Coinbase Exchange public BTC-USD from July 20, 2015, and Bitstamp BTCUSD before that (from August 2011). If Bitstamp is unavailable, it uses Coinbase only and says so. Weeks start Monday 00:00 UTC; months and quarters are calendar periods in UTC. EMAs are standard exponential averages seeded with a simple average and are computed on closed candles only; the current candle is labeled as forming and is not included in the EMAs.
       The High/Low panel uses Coinbase Exchange public BTC-USD candles (1-minute, 5-minute, 1-hour, 6-hour, or daily, depending on the period). All-time also uses Bitstamp daily BTCUSD history, which starts in August 2011; Coinbase daily history starts in July 2015. If a period begins before available data, the panel notes the first date. The true all-time low was pennies in 2010, before any exchange listed BTC. High and low times are in Pacific Time; daily and 6-hour candles are UTC-aligned, and longer periods refine the extreme bar with 5-minute candles when available. The last chosen period is saved in this browser.
       IBIT (NASDAQ: IBIT) quotes come from CNBC’s public quote feed (unofficial, real-time), the same keyless source MKT Live uses. If CNBC fails and a Twelve Data key is saved in this browser (by MKT Live), Twelve Data’s quote is used as a fallback; otherwise the IBIT panel shows an error. IBIT’s “today” change is versus the previous regular-session close. The IBIT cost basis defaults to $40.00 and is saved only in this browser.
       5% move alerts: IBIT alerts when its latest price is 5% or more above or below the previous close. BTC alerts when the five-exchange USD average is 5% or more above or below the saved reference price (the same reference as the alert bands). The IBIT vs BTC comparison uses IBIT’s change versus the previous close and BTC’s change versus the Coinbase BTC-USD price 24 hours earlier (1-minute candle).
@@ -1978,13 +1980,9 @@
 
 
     var EMA_SOURCE = "Coinbase BTC-USD";
-    var EMA_URL_1H = "https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=3600";
-    var EMA_URL_1D = "https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400";
-    var EMA_HOUR = 3600 * 1000;
-    var EMA_4H = 4 * EMA_HOUR;
     var EMA_DAY = 86400 * 1000;
     var EMA_REFRESH_MS = 60 * 1000;
-    var emaChartTf = "1h";
+    var emaChartTf = "1w";
     var emaData = {
       ok: false,
       error: null,
@@ -2005,83 +2003,45 @@
     el.emaChartWrap = document.getElementById("emaChartWrap");
     el.emaTfTabs = document.getElementById("emaTfTabs");
 
-    function parseCoinbaseCandles(rows) {
-      if (!Array.isArray(rows) || !rows.length) throw new Error("empty candle payload");
-      var out = [];
-      var i, c, t, low, high, open, close, volume;
-      for (i = 0; i < rows.length; i++) {
-        c = rows[i];
-        if (!c || c.length < 5) continue;
-        t = Number(c[0]) * 1000;
-        low = Number(c[1]);
-        high = Number(c[2]);
-        open = Number(c[3]);
-        close = Number(c[4]);
-        volume = Number(c[5]);
-        if (!Number.isFinite(t) || t <= 0) continue;
-        if (![low, high, open, close].every(function (v) { return Number.isFinite(v) && v > 0; })) continue;
-        out.push({
-          t: t,
-          open: open,
-          high: high,
-          low: low,
-          close: close,
-          volume: Number.isFinite(volume) ? volume : 0
-        });
+    function emaBounds(t, tf) {
+      var d = new Date(t);
+      if (tf === "1w") {
+        var day = Math.floor(t / EMA_DAY) * EMA_DAY;
+        var start = day - ((d.getUTCDay() + 6) % 7) * EMA_DAY;
+        return { start: start, end: start + 7 * EMA_DAY };
       }
-      out.sort(function (a, b) { return a.t - b.t; });
-      var dedup = [];
-      for (i = 0; i < out.length; i++) {
-        if (dedup.length && dedup[dedup.length - 1].t === out[i].t) dedup[dedup.length - 1] = out[i];
-        else dedup.push(out[i]);
-      }
-      if (dedup.length < 21) throw new Error("not enough candles for EMA21 (" + dedup.length + ")");
-      return dedup;
+      var year = d.getUTCFullYear();
+      var month = tf === "3m" ? Math.floor(d.getUTCMonth() / 3) * 3 : d.getUTCMonth();
+      var size = tf === "3m" ? 3 : 1;
+      return { start: Date.UTC(year, month, 1), end: Date.UTC(year, month + size, 1) };
     }
 
-    function aggregate4h(hourly, now) {
-      var buckets = {};
-      var order = [];
-      var i, c, b, o;
-      for (i = 0; i < hourly.length; i++) {
-        c = hourly[i];
-        b = Math.floor(c.t / EMA_4H) * EMA_4H;
-        if (!buckets[b]) {
-          buckets[b] = {
-            t: b,
+    function aggregateEma(daily, tf, now) {
+      var buckets = new Map();
+      daily.forEach(function (c) {
+        if (c.t > now) return;
+        var b = emaBounds(c.t, tf);
+        var o = buckets.get(b.start);
+        if (!o) {
+          buckets.set(b.start, {
+            t: b.start,
+            end: b.end,
             open: c.open,
             high: c.high,
             low: c.low,
             close: c.close,
             volume: c.volume,
             lastT: c.t
-          };
-          order.push(b);
+          });
         } else {
-          o = buckets[b];
           o.high = Math.max(o.high, c.high);
           o.low = Math.min(o.low, c.low);
           o.close = c.close;
           o.volume += c.volume;
           o.lastT = c.t;
         }
-      }
-      var out = [];
-      var lastHourOffset = 3 * EMA_HOUR;
-      for (i = 0; i < order.length; i++) {
-        o = buckets[order[i]];
-        if ((o.t + EMA_4H) > now || o.lastT >= o.t + lastHourOffset) {
-          out.push({
-            t: o.t,
-            open: o.open,
-            high: o.high,
-            low: o.low,
-            close: o.close,
-            volume: o.volume
-          });
-        }
-      }
-      return out;
+      });
+      return Array.from(buckets.values()).sort(function (a, b) { return a.t - b.t; });
     }
 
     function emaSeries(closes, period) {
@@ -2103,7 +2063,7 @@
       return out;
     }
 
-    function detectCrosses(closed, e8, e21, period) {
+    function detectCrosses(closed, e8, e21) {
       var crosses = [];
       var i, prev, curr, dir;
       for (i = 1; i < closed.length; i++) {
@@ -2117,7 +2077,7 @@
           crosses.push({
             dir: dir,
             openT: closed[i].t,
-            closeT: closed[i].t + period,
+            closeT: closed[i].end,
             price: closed[i].close,
             ema8: e8[i],
             ema21: e21[i]
@@ -2127,15 +2087,11 @@
       return crosses;
     }
 
-    function analyzeEma(candles, period, now, label) {
+    function analyzeEma(candles, tf, now, label) {
       if (!candles || !candles.length) throw new Error("no " + label + " candles");
-      var closed = candles;
-      var forming = null;
-      var last = candles[candles.length - 1];
-      if (last.t + period > now) {
-        forming = last;
-        closed = candles.slice(0, -1);
-      }
+      var closed = candles.filter(function (c) { return c.end <= now; });
+      var pending = candles.filter(function (c) { return c.end > now; });
+      var forming = pending.length ? pending[pending.length - 1] : null;
       if (closed.length < 21) throw new Error("not enough closed " + label + " candles for EMA21");
       var closes = closed.map(function (c) { return c.close; });
       var e8 = emaSeries(closes, 8);
@@ -2144,12 +2100,15 @@
       var ema21 = e21[e21.length - 1];
       if (ema8 == null || ema21 == null) throw new Error("EMA missing on last closed " + label + " candle");
       var tag = ema8 > ema21 ? "BULLISH" : ema8 < ema21 ? "BEARISH" : "FLAT";
-      var crosses = detectCrosses(closed, e8, e21, period);
+      var crosses = detectCrosses(closed, e8, e21);
       var lastClosed = closed[closed.length - 1];
+      if (lastClosed.end !== emaBounds(now, tf).start || lastClosed.lastT !== lastClosed.end - EMA_DAY) {
+        throw new Error("latest closed " + label + " candle is incomplete");
+      }
       var price = forming ? forming.close : lastClosed.close;
       return {
         label: label,
-        period: period,
+        tf: tf,
         closed: closed,
         forming: forming,
         e8: e8,
@@ -2162,7 +2121,7 @@
         price: price,
         lastClose: lastClosed.close,
         lastOpenT: lastClosed.t,
-        lastCloseT: lastClosed.t + period
+        lastCloseT: lastClosed.end
       };
     }
 
@@ -2174,13 +2133,6 @@
       else if (price < ema8 && price < ema21) loc = "Price below both";
       else loc = "Price between EMAs";
       return loc + "  ·  " + signedPct(vs8) + " vs 8  ·  " + signedPct(vs21) + " vs 21";
-    }
-
-    function fetchCandles(url) {
-      return fetch(url, { cache: "no-store" }).then(function (r) {
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        return r.json();
-      }).then(parseCoinbaseCandles);
     }
 
     function renderEmaError(err) {
@@ -2200,14 +2152,14 @@
       var cross;
       if (a.lastCross) {
         cross = "Last cross  " + a.lastCross.dir + "  ·  " +
-          fmtPT(new Date(a.lastCross.closeT), false, true) +
+          "candle closed " + fmtPT(new Date(a.lastCross.closeT), false, true) +
           "  ·  " + usd(a.lastCross.price);
       } else {
         cross = "Last cross  ·  none in the loaded history";
       }
       var form;
       if (a.forming) {
-        form = "Forming " + a.label + " candle until " + fmtPT(new Date(a.forming.t + a.period), false, true) +
+        form = "Forming " + a.label + " candle until " + fmtPT(new Date(a.forming.end), false, true) +
           "  ·  not in EMA";
       } else {
         form = "Last " + a.label + " candle is closed  ·  EMA current";
@@ -2224,6 +2176,8 @@
             "<div><dt>Gap</dt><dd class=\"" + gapCls + "\">" + signedPct(gap) + "</dd></div>" +
           "</div>" +
           '<div class="ema-vs">' + priceVsEmas(a.price, a.ema8, a.ema21) + "</div>" +
+          '<div class="ema-form">Last closed candle  ' + fmtPT(new Date(a.lastCloseT), false, true) +
+          "  ·  " + usd(a.lastClose) + "</div>" +
           '<div class="ema-cross">' + cross + "</div>" +
           '<div class="ema-form">' + form + "</div>" +
         "</article>"
@@ -2238,13 +2192,13 @@
       var tfs = emaData.tfs;
       var when = fmtPT(new Date(emaData.fetchedAt), true, true);
       el.emaCaption.textContent = emaData.source + "  ·  fetched " + when + "  ·  EMA on closed candles only";
-      el.emaGrid.innerHTML = [tfs["1h"], tfs["4h"], tfs["1d"]].map(tfCardHtml).join("");
+      el.emaGrid.innerHTML = [tfs["1w"], tfs["1m"], tfs["3m"]].map(tfCardHtml).join("");
       el.emaChartWrap.style.display = "";
       drawEmaChart();
     }
 
     function visibleEmaBars(a) {
-      var maxBars = a.label === "1D" ? 90 : a.label === "4H" ? 50 : 72;
+      var maxBars = a.tf === "1w" ? 104 : a.tf === "1m" ? 72 : 64;
       var closed = a.closed;
       var start = Math.max(0, closed.length - maxBars);
       var bars = [];
@@ -2252,6 +2206,7 @@
       for (i = start; i < closed.length; i++) {
         bars.push({
           t: closed[i].t,
+          end: closed[i].end,
           close: closed[i].close,
           ema8: a.e8[i],
           ema21: a.e21[i],
@@ -2261,6 +2216,7 @@
       if (a.forming) {
         bars.push({
           t: a.forming.t,
+          end: a.forming.end,
           close: a.forming.close,
           ema8: null,
           ema21: null,
@@ -2306,8 +2262,8 @@
       yMin -= pad;
       yMax += pad;
       var t0 = bars[0].t;
-      var t1 = bars[bars.length - 1].t + a.period;
-      if (t1 <= t0) t1 = t0 + a.period;
+      var t1 = bars[bars.length - 1].end;
+      if (t1 <= t0) t1 = t0 + 7 * EMA_DAY;
       function xOf(t) { return padL + ((t - t0) / (t1 - t0)) * (w - padL - padR); }
       function yOf(v) { return padT + (1 - (v - yMin) / (yMax - yMin)) * (h - padT - padB); }
 
@@ -2326,23 +2282,20 @@
       }
       ctx.textAlign = "center";
       ctx.textBaseline = "alphabetic";
-      var withDate = a.label !== "1H";
       var xTicks = w < 600 ? 2 : 4;
       for (i = 0; i <= xTicks; i++) {
         var tt = t0 + ((t1 - t0) * i) / xTicks;
         var axisLabel = new Intl.DateTimeFormat("en-US", {
           timeZone: TZ,
-          hour: "numeric",
-          minute: "2-digit",
-          hour12: true,
-          month: withDate ? "short" : undefined,
-          day: withDate ? "numeric" : undefined
+          month: "short",
+          day: a.tf === "1w" ? "numeric" : undefined,
+          year: a.tf === "1w" ? "2-digit" : "numeric"
         }).format(new Date(tt));
         ctx.fillText(axisLabel, xOf(tt), h - 8);
       }
 
       // Plot at candle close time so the last closed EMA sits at the close.
-      function xClose(bar) { return xOf(bar.t + a.period); }
+      function xClose(bar) { return xOf(bar.end); }
 
       // Redraw axes already used xOf(t) for labels at open-ish; use close for series.
       (function () {
@@ -2428,7 +2381,7 @@
     }
 
     function noteNewCrosses(tfs) {
-      var keys = ["1h", "4h", "1d"];
+      var keys = ["1w", "1m", "3m"];
       var fresh = [];
       keys.forEach(function (k) {
         var a = tfs[k];
@@ -2451,26 +2404,216 @@
       if (fresh.length) showEmaBanner(fresh);
     }
 
+    var EMA_CB_START = Date.UTC(2015, 6, 20);
+    var EMA_BS_START = Date.UTC(2011, 7, 18);
+    var EMA_CB_URL = "https://api.exchange.coinbase.com/products/BTC-USD/candles";
+    var EMA_BS_URL = "https://www.bitstamp.net/api/v2/ohlc/btcusd/";
+    var EMA_CACHE_KEY = "btcLiveDashboard.emaDailyCache.v1";
+    var EMA_COMBINED_SOURCE = "Source: Coinbase BTC-USD + Bitstamp BTCUSD (before Jul 20, 2015)";
+    var emaDaily = null;
+    var emaLoadPromise = null;
+    var emaBsRetryAt = 0;
+
+    function emaEncode(map) {
+      return Array.from(map.values()).sort(function (a, b) { return a.t - b.t; }).map(function (c) {
+        return [c.t / EMA_DAY, c.open, c.high, c.low, c.close, c.volume];
+      });
+    }
+
+    function emaDecode(rows) {
+      if (!Array.isArray(rows)) throw new Error("invalid cache");
+      var map = new Map();
+      rows.forEach(function (r) {
+        var c = { t: r[0] * EMA_DAY, open: r[1], high: r[2], low: r[3], close: r[4], volume: r[5] };
+        if (!Number.isFinite(c.t) || c.t <= 0 ||
+            ![c.open, c.high, c.low, c.close].every(function (v) { return Number.isFinite(v) && v > 0; })) {
+          throw new Error("invalid cached candle");
+        }
+        map.set(c.t, c);
+      });
+      return map;
+    }
+
+    function emaCache() {
+      if (emaDaily) return emaDaily;
+      try {
+        var raw = JSON.parse(localStorage.getItem(EMA_CACHE_KEY) || "null");
+        if (raw && raw.version === 1) {
+          var cb = emaDecode(raw.coinbase);
+          var bs = raw.bitstamp ? emaDecode(raw.bitstamp) : null;
+          if (cb.has(EMA_CB_START) && (!bs || (bs.has(EMA_BS_START) && bs.has(EMA_CB_START - EMA_DAY)))) {
+            emaDaily = { coinbase: cb, bitstamp: bs };
+          }
+        }
+      } catch (err) {}
+      if (!emaDaily) emaDaily = { coinbase: new Map(), bitstamp: null };
+      return emaDaily;
+    }
+
+    function emaFetchJson(url) {
+      function attempt(n) {
+        var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, 15000) : null;
+        var opts = { cache: "no-store" };
+        if (controller) opts.signal = controller.signal;
+        return fetch(url, opts).then(function (res) {
+          if (!res.ok) {
+            var err = new Error("HTTP " + res.status + " from " + url.split("?")[0]);
+            err.noRetry = res.status >= 400 && res.status < 500 && res.status !== 429;
+            throw err;
+          }
+          return res.json();
+        }).catch(function (err) {
+          if (timer) clearTimeout(timer);
+          if (n >= 3 || err.noRetry) throw err;
+          return new Promise(function (resolve) { setTimeout(resolve, 700 * (n + 1)); }).then(function () {
+            return attempt(n + 1);
+          });
+        }).then(function (result) {
+          if (timer) clearTimeout(timer);
+          return result;
+        });
+      }
+      return attempt(0);
+    }
+
+    function emaIso(ms) {
+      return new Date(ms).toISOString().replace(/\.\d{3}Z$/, "Z");
+    }
+    function emaFetchCoinbase(start, today) {
+      var pages = [];
+      for (var s = start; s <= today; s += 300 * EMA_DAY) {
+        pages.push({ start: s, end: Math.min(today, s + 299 * EMA_DAY) });
+      }
+      var index = 0;
+      var out = new Map();
+      function worker() {
+        if (index >= pages.length) return Promise.resolve();
+        var p = pages[index++];
+        var url = EMA_CB_URL + "?granularity=86400&start=" + encodeURIComponent(emaIso(p.start)) +
+          "&end=" + encodeURIComponent(emaIso(p.end));
+        return emaFetchJson(url).then(function (rows) {
+          if (!Array.isArray(rows) || !rows.length) throw new Error("Coinbase returned no daily candles");
+          rows.forEach(function (r) {
+            if (!Array.isArray(r) || r.length < 5) throw new Error("unexpected Coinbase candle payload");
+            var c = { t: Number(r[0]) * 1000, low: Number(r[1]), high: Number(r[2]), open: Number(r[3]), close: Number(r[4]), volume: Number(r[5]) || 0 };
+            if (![c.t, c.low, c.high, c.open, c.close].every(function (v) { return Number.isFinite(v) && v > 0; })) {
+              throw new Error("invalid Coinbase daily candle");
+            }
+            if (c.t >= p.start && c.t <= p.end) out.set(c.t, c);
+          });
+          return worker();
+        });
+      }
+      return Promise.all([worker(), worker(), worker()]).then(function () { return out; });
+    }
+
+    function emaBadBitstamp(c) {
+      return (c.t === Date.UTC(2011, 10, 24) || c.t === Date.UTC(2011, 10, 25)) &&
+        [c.open, c.high, c.low, c.close].indexOf(15) !== -1;
+    }
+
+    function emaFetchBitstamp() {
+      var end = EMA_CB_START - EMA_DAY;
+      var pages = [];
+      var out = new Map();
+      for (var s = EMA_BS_START; s <= end; s += 1000 * EMA_DAY) {
+        pages.push({ start: s, end: Math.min(end, s + 999 * EMA_DAY) });
+      }
+      return Promise.all(pages.map(function (p) {
+        var url = EMA_BS_URL + "?step=86400&limit=1000&start=" + (p.start / 1000) + "&end=" + (p.end / 1000);
+        return emaFetchJson(url).then(function (payload) {
+          var rows = payload && payload.data && payload.data.ohlc;
+          if (!Array.isArray(rows) || !rows.length) throw new Error("Bitstamp returned no daily candles");
+          rows.forEach(function (r) {
+            var t = Number(r.timestamp) * 1000;
+            if (t < EMA_BS_START || t >= EMA_CB_START) return;
+            var c = { t: t, open: Number(r.open), high: Number(r.high), low: Number(r.low), close: Number(r.close), volume: Number(r.volume) || 0 };
+            if (![c.open, c.high, c.low, c.close].every(function (v) { return Number.isFinite(v) && v > 0; })) {
+              throw new Error("invalid Bitstamp daily candle");
+            }
+            if (!emaBadBitstamp(c)) out.set(t, c);
+          });
+        });
+      })).then(function () {
+        if (!out.has(EMA_BS_START) || !out.has(EMA_CB_START - EMA_DAY)) throw new Error("Bitstamp history is incomplete");
+        return out;
+      });
+    }
+
+    function emaLoadDaily() {
+      var now = Date.now();
+      var today = Math.floor(now / EMA_DAY) * EMA_DAY;
+      var cache = emaCache();
+      var start = EMA_CB_START;
+      if (cache.coinbase.has(EMA_CB_START)) {
+        var last = EMA_CB_START;
+        cache.coinbase.forEach(function (c) { if (c.t > last) last = c.t; });
+        start = Math.max(EMA_CB_START, Math.min(today, last - 2 * EMA_DAY));
+      }
+      var bsPromise;
+      if (cache.bitstamp) {
+        bsPromise = Promise.resolve(cache.bitstamp);
+      } else if (now >= emaBsRetryAt) {
+        bsPromise = emaFetchBitstamp().catch(function () {
+          emaBsRetryAt = Date.now() + 10 * 60 * 1000;
+          return null;
+        });
+      } else {
+        bsPromise = Promise.resolve(null);
+      }
+      return Promise.all([emaFetchCoinbase(start, today), bsPromise]).then(function (pair) {
+        var fresh = pair[0];
+        if (!fresh.has(today - EMA_DAY)) throw new Error("Coinbase did not return the latest closed daily candle");
+        var changed = !cache.coinbase.size || cache.bitstamp !== pair[1];
+        fresh.forEach(function (c, t) {
+          if (t + EMA_DAY <= today && t >= EMA_CB_START) {
+            var old = cache.coinbase.get(t);
+            if (!old || old.close !== c.close || old.open !== c.open || old.high !== c.high || old.low !== c.low) changed = true;
+            cache.coinbase.set(t, c);
+          }
+        });
+        cache.bitstamp = pair[1];
+        if (!cache.coinbase.has(EMA_CB_START)) throw new Error("Coinbase daily history is incomplete");
+        if (changed) {
+          try {
+            localStorage.setItem(EMA_CACHE_KEY, JSON.stringify({
+              version: 1,
+              coinbase: emaEncode(cache.coinbase),
+              bitstamp: cache.bitstamp ? emaEncode(cache.bitstamp) : null
+            }));
+          } catch (err) {}
+        }
+        var daily = [];
+        if (cache.bitstamp) daily = daily.concat(Array.from(cache.bitstamp.values()).filter(function (c) { return !emaBadBitstamp(c); }));
+        cache.coinbase.forEach(function (c) { if (c.t < today) daily.push(c); });
+        if (fresh.has(today)) daily.push(fresh.get(today));
+        daily.sort(function (a, b) { return a.t - b.t; });
+        return { daily: daily, combined: !!cache.bitstamp };
+      });
+    }
+
     function loadEma() {
+      if (emaLoadPromise) return emaLoadPromise;
       var nowFetch = Date.now();
-      return Promise.all([
-        fetchCandles(EMA_URL_1H),
-        fetchCandles(EMA_URL_1D)
-      ]).then(function (pair) {
+      emaLoadPromise = emaLoadDaily().then(function (data) {
         var now = Date.now();
-        var hourly = pair[0];
-        var daily = pair[1];
-        var four = aggregate4h(hourly, now);
         var tfs = {
-          "1h": analyzeEma(hourly, EMA_HOUR, now, "1H"),
-          "4h": analyzeEma(four, EMA_4H, now, "4H"),
-          "1d": analyzeEma(daily, EMA_DAY, now, "1D")
+          "1w": analyzeEma(aggregateEma(data.daily, "1w", now), "1w", now, "Weekly"),
+          "1m": analyzeEma(aggregateEma(data.daily, "1m", now), "1m", now, "Monthly"),
+          "3m": analyzeEma(aggregateEma(data.daily, "3m", now), "3m", now, "Quarterly")
         };
+        var source = data.combined ? EMA_COMBINED_SOURCE : "Coinbase BTC-USD only (Bitstamp history unavailable)";
+        if (emaData.loadedSource && emaData.loadedSource !== source) {
+          emaPrevCross = {};
+          emaArmed = false;
+        }
         emaData = {
           ok: true,
           error: null,
           fetchedAt: now,
-          source: EMA_SOURCE,
+          source: source,
+          loadedSource: source,
           tfs: tfs
         };
         noteNewCrosses(tfs);
@@ -2481,10 +2624,14 @@
           error: err,
           fetchedAt: nowFetch,
           source: EMA_SOURCE,
+          loadedSource: emaData.loadedSource,
           tfs: null
         };
         renderEmaError(err);
+      }).then(function () {
+        emaLoadPromise = null;
       });
+      return emaLoadPromise;
     }
 
     if (el.emaBannerDismiss) {
@@ -2494,7 +2641,7 @@
       el.emaTfTabs.addEventListener("click", function (ev) {
         var btn = ev.target.closest ? ev.target.closest("button[data-tf]") : null;
         if (!btn) return;
-        emaChartTf = btn.getAttribute("data-tf") || "1h";
+        emaChartTf = btn.getAttribute("data-tf") || "1w";
         var buttons = el.emaTfTabs.querySelectorAll("button[data-tf]");
         for (var i = 0; i < buttons.length; i++) {
           if (buttons[i].getAttribute("data-tf") === emaChartTf) buttons[i].classList.add("on");

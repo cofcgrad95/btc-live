@@ -21,7 +21,7 @@ The service worker caches only the app shell (HTML, manifest, icons). It never
 caches live prices or candle API responses.
 
 An 8/21 EMA Cross panel shows the 8- and 21-period exponential moving averages
-on 1-hour, 4-hour, and daily Coinbase BTC-USD candles (closed candles only),
+on weekly, monthly, and quarterly UTC candles built from daily Coinbase BTC-USD history (and Bitstamp BTCUSD before July 20, 2015) (closed candles only),
 including the most recent cross and a linked price + EMA chart.
 
 A High/Low panel lets you pick a period (all-time through 1 minute) and shows the high, the low, the range, and where the current price sits, with times in Pacific Time. Long-range daily candles are cached in this browser for about an hour.
