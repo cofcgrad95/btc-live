@@ -3456,6 +3456,12 @@
       return pct > 0 ? "up" : "down";
     }
 
+    /* Premarket quotes can return 0 or empty for these fields; treat them as unavailable. */
+    function ibitSessionValue(v) {
+      if (typeof v === "boolean") return null;
+      var n = pxNum(v);
+      return n != null && Number.isFinite(n) && n > 0 ? n : null;
+    }
     /* ---------- IBIT sources ---------- */
     function parseCnbcIbit(raw) {
       if (!raw || Number(raw.code) !== 0) return null;
@@ -3472,9 +3478,9 @@
         prevClose: prev != null && prev > 0 ? prev : null,
         change: pxNum(raw.change),
         changePct: pxNum(raw.change_pct),
-        open: pxNum(raw.open),
-        high: pxNum(raw.high),
-        low: pxNum(raw.low),
+        open: ibitSessionValue(raw.open),
+        high: ibitSessionValue(raw.high),
+        low: ibitSessionValue(raw.low),
         session: sess,
         sessionRaw: raw.curmktstatus || "",
         extType: ext && ext.type ? String(ext.type).toUpperCase() : "",
@@ -3526,9 +3532,9 @@
           prevClose: prev != null && prev > 0 ? prev : null,
           change: pxNum(body.change),
           changePct: pxNum(body.percent_change),
-          open: pxNum(body.open),
-          high: pxNum(body.high),
-          low: pxNum(body.low),
+          open: ibitSessionValue(body.open),
+          high: ibitSessionValue(body.high),
+          low: ibitSessionValue(body.low),
           session: sess,
           sessionRaw: "",
           extType: "",
@@ -3782,9 +3788,9 @@
       if (latest.price !== q.last) {
         regLine = '<div class="ibit-ext">Regular-session last ' + usd(q.last) + " at " + fmtPT(new Date(q.time), true, true) + "</div>";
       }
-      var dayHl = (q.high != null || q.low != null)
-        ? (q.high != null ? usd(q.high) : "\u2014") + " / " + (q.low != null ? usd(q.low) : "\u2014")
-        : "\u2014";
+      var dayHigh = ibitSessionValue(q.high);
+      var dayLow = ibitSessionValue(q.low);
+      var dayHl = (dayHigh != null ? usd(dayHigh) : "N/A") + " / " + (dayLow != null ? usd(dayLow) : "N/A");
 
       el.ibitBody.innerHTML =
         '<div class="ibit-head">' +
