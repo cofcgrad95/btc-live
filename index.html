@@ -394,7 +394,7 @@
       align-items: flex-start;
       gap: 6px;
     }
-    #emaCaption { min-width: 0; overflow-wrap: anywhere; line-height: 1.5; text-align: right; }
+    #emaCaption { min-width: 0; max-width: 100%; overflow-wrap: anywhere; line-height: 1.5; text-align: left; }
     @media (max-width: 859px) { #emaCaption { text-align: left; } }
     .ema-grid {
       display: grid;
@@ -519,10 +519,6 @@
     }
     @media (min-width: 860px) {
       .ema-grid { grid-template-columns: repeat(3, 1fr); }
-      .ema-panel .section-h {
-        flex-direction: row;
-        align-items: baseline;
-      }
     }
 
     .hl-panel { margin-bottom: 16px; }
